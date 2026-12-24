@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>棧板堆疊計算器</title>
+<meta name="claude:search" content="棧板堆疊計算器：輸入紙箱外尺寸、重量與棧板規格，算出每層箱數、層數、每板合計、總堆高、面積利用率與所需板數，附 3D、俯視、側視示意圖與通用棧板尺寸表。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#A9CBF0;--glass:rgba(255,255,255,.62);--glass2:rgba(255,255,255,.42);--line:rgba(255,255,255,.85);--hair:rgba(20,70,135,.20);--ink:#0E2138;--ink2:#2F465F;--ink3:#435A73;--blue:#0B4FA6;--indigo:#5856D6;--purple:#AF52DE;--pink:#FF2D55;--red:#B01E1E;--orange:#963A00;--yellow:#FFCC00;--green:#0F5F36;--teal:#30B0C7;--mint:#00C7BE;--sh:0 10px 30px rgba(16,62,122,.18);--pri:#1257B0;--blob:.55}
+:root[data-theme=dark]{--bg:#0A2140;--glass:rgba(13,32,60,.58);--glass2:rgba(150,195,255,.10);--line:rgba(170,208,255,.24);--hair:rgba(170,208,255,.22);--ink:#F2F7FD;--ink2:#CBDAEB;--ink3:#A9BED6;--blue:#6DB0FF;--indigo:#5E5CE6;--purple:#BF5AF2;--pink:#FF375F;--red:#FF7B72;--orange:#FFB357;--yellow:#FFD60A;--green:#57D08B;--teal:#40C8E0;--mint:#63E6E2;--sh:0 10px 30px rgba(0,8,24,.42);--pri:#2A72D4;--blob:.42}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0A2140;--glass:rgba(13,32,60,.58);--glass2:rgba(150,195,255,.10);--line:rgba(170,208,255,.24);--hair:rgba(170,208,255,.22);--ink:#F2F7FD;--ink2:#CBDAEB;--ink3:#A9BED6;--blue:#6DB0FF;--indigo:#5E5CE6;--purple:#BF5AF2;--pink:#FF375F;--red:#FF7B72;--orange:#FFB357;--yellow:#FFD60A;--green:#57D08B;--teal:#40C8E0;--mint:#63E6E2;--sh:0 10px 30px rgba(0,8,24,.42);--pri:#2A72D4;--blob:.42}}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:150px}@media screen and (min-width:600px){html{scroll-padding-top:80px}}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Text","Noto Sans TC","PingFang TC",sans-serif;overflow-x:clip;min-height:100vh;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+<style>
+.glass{background:var(--glass);border:1px solid var(--line);box-shadow:var(--sh)}
+.nav{position:sticky;top:0;z-index:50;padding:calc(env(safe-area-inset-top) + 8px) 16px 8px;border-width:0 0 1px;border-radius:0}
+.nav-in{max-width:1760px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.logo{width:36px;height:36px;border-radius:10px;background:#C75300;display:grid;place-items:center;flex:none}
+.brand{flex:1}
+.brand b{display:block;font-size:18px;font-weight:800;letter-spacing:-.01em;line-height:1.2}
+.brand small{font-size:12px;color:var(--ink3)}
+.seg{display:none;background:var(--glass2);border-radius:12px;padding:3px;gap:2px}
+.seg a{padding:7px 14px;border-radius:9px;font-size:14px;font-weight:600;color:var(--ink2);text-decoration:none}
+.seg a:hover{background:var(--glass)}
+.tbtn{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--glass2);cursor:pointer;display:grid;place-items:center;flex:none}
+.tbtn:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.tbtn svg{width:22px;height:22px}
+.sun{display:none}
+:root[data-theme=dark] .sun{display:block}:root[data-theme=dark] .moon{display:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .sun{display:block}:root:not([data-theme=light]) .moon{display:none}}
+</style>
+<style>
+.sum{position:sticky;top:calc(env(safe-area-inset-top) + 61px);z-index:45;margin:10px 14px 0;border-radius:20px;padding:10px 14px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;cursor:pointer;text-align:left;width:calc(100% - 28px);border:1px solid var(--line)}
+.sum div{display:grid;gap:1px}
+.sum small{font-size:12px;color:var(--ink3);font-weight:600}
+.sum b{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sum .k1 b{color:var(--orange);font-size:18px}
+.sum .k3 b{color:var(--blue)}
+@media(min-width:620px){.sum{margin:12px 20px 0;width:calc(100% - 40px)}}
+@media screen and (min-width:600px){.sum{display:none}}
+</style>
+<header class="nav glass">
+  <div class="nav-in">
+    <div class="logo" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M12 2 3 6.5v11L12 22l9-4.5v-11z"/><path d="M3 6.5 12 11l9-4.5M12 11v11"/></svg></div>
+    <div class="brand"><b>棧板堆疊計算器</b><small>排列 · 層數 · 限高限重 · 所需板數</small></div>
+    <nav class="seg"><a href="#pallet">計算</a><a href="#pfig">示意圖</a></nav>
+    <button class="tbtn calc" id="refBtn" aria-label="計算方式" title="計算方式" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h2M14 11h2M8 15h2M14 15h2M8 19h2M14 19h2"/></svg></button>
+    <button class="tbtn" id="themeBtn" title="切換淺色或深色" aria-label="切換淺色或深色模式">
+      <svg class="moon" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v2.5M12 20v2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M1.5 12H4M20 12h2.5M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></svg>
+    </button>
+  </div>
+</header>
+<button class="sum glass" id="sum" aria-label="即時結果，點一下看完整結果">
+  <div class="k1"><small>每板合計</small><b id="sTot">—</b></div>
+  <div><small>每層</small><b id="sPer">—</b></div>
+  <div class="k3"><small>層數</small><b id="sLay">—</b></div>
+  <div><small>約需</small><b id="sNeed">—</b></div>
+</button>
+
+<style>
+.app{max-width:1760px;margin:0 auto;padding:14px 14px calc(40px + env(safe-area-inset-bottom));display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.view{display:none;gap:14px;align-content:start}
+.view.on{display:grid}
+.stick{display:grid;gap:14px}
+.card{border-radius:24px;padding:18px 16px}
+.hd{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.ic{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;color:#fff;flex:none}
+.ic svg{width:18px;height:18px}
+.hd h2{font-size:17px;font-weight:700;letter-spacing:-.01em;flex:1}
+.hd .tip{font-size:13px;color:var(--ink3)}
+.g-blue{background:#1464C8}.g-pink{background:#C2185B}.g-teal{background:#00796B}.g-orange{background:#C75300}.g-green{background:#1B7A48}.g-purple{background:#6A3FB5}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.f label{display:block;font-size:13px;font-weight:600;color:var(--ink2);margin-bottom:5px}
+.iw{position:relative}
+.iw input,.sel-in{width:100%;height:50px;padding:0 40px 0 14px;border-radius:14px;border:1.5px solid var(--hair);background:var(--glass2);font-size:17px;font-weight:600;outline:none;-webkit-appearance:none;appearance:none;transition:border-color .2s,box-shadow .2s}
+.sel-in{padding:0 26px 0 12px;font-size:15px;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m1.5 1.5 4.500 4.500 4.500-4.500'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-size:11px}
+.sel-in option{color:#111;background:#fff}
+.iw input:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(0,122,255,.18);outline:none}
+.iw span{position:absolute;right:13px;top:50%;transform:translateY(-50%);font-size:13px;color:var(--ink3);pointer-events:none}
+.sep{height:1px;background:var(--hair);margin:14px 0}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px;align-items:center}
+.chips em{font-style:normal;font-size:13px;color:var(--ink3)}
+.chip{min-height:36px;padding:0 14px;border-radius:18px;border:1.5px solid var(--hair);background:var(--glass2);font-size:14px;font-weight:700;cursor:pointer;color:var(--blue);transition:background .15s,color .15s}
+.warn{font-weight:500}
+.chip:hover{border-color:var(--blue)}.chip.on{background:var(--pri);border-color:transparent;color:#fff}
+.chip.o{color:var(--orange)}.chip.o:hover{background:var(--orange);border-color:var(--orange);color:#fff}
+.chip.g{color:var(--green)}.chip.g:hover,.chip.g.on{background:var(--green);border-color:var(--green);color:#fff}
+.note{font-size:13px;color:var(--ink3);margin-top:8px}
+input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
+input[type=number]{-moz-appearance:textfield}
+</style>
+<main class="app" id="app">
+
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<style>
+.fx{border-radius:14px;background:var(--glass2);border:1px solid var(--hair);padding:12px 14px;margin-top:10px}
+.fx h3{font-size:13px;font-weight:700;color:var(--ink3);margin-bottom:6px}
+.fx p{font-size:15px;padding:5px 0;border-bottom:1px solid var(--hair)}
+.fx p:last-child{border:0}
+.fx em{font-style:normal;color:var(--blue);font-weight:700}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;font-weight:700;color:var(--ink3);padding:8px 8px;border-bottom:1.5px solid var(--hair);white-space:nowrap}
+td{padding:10px 8px;border-bottom:1px solid var(--hair)}
+tr:last-child td{border:0}
+.tag{display:inline-block;padding:2px 9px;border-radius:7px;font-size:13px;font-weight:800;background:rgba(255,45,85,.14);color:var(--pink)}
+.tag.b{background:rgba(0,122,255,.14);color:var(--blue)}
+.leg{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px;font-size:13px;color:var(--ink2)}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.foot{text-align:center;font-size:13px;color:var(--ink3);padding:8px 0}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--hair)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td:empty::before,.stack td:last-child:has(.use)::before{display:none}.stack td:has(.use){padding-inline-start:0}
+.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--ink3);font-size:13px}}
+</style>
+<style>
+.pl{grid-template-columns:minmax(0,1fr)}
+.sub2{font-size:14px;font-weight:800;color:var(--ink);margin-bottom:8px}
+.row4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(min-width:480px){.row4{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.act{flex:1 1 140px;min-height:44px;border-radius:14px;border:1.5px solid var(--blue);background:transparent;color:var(--blue);font-size:15px;font-weight:700;cursor:pointer}
+.act.pri{background:var(--pri);border-color:transparent;color:#fff}
+.act:active{transform:scale(.97)}
+.spec{display:inline-flex;align-items:center;border-radius:18px;border:1.5px solid var(--hair);background:var(--glass2);overflow:hidden}
+.spec.on{border-color:var(--green);box-shadow:0 0 0 1px var(--green)}
+.spec button{border:0;background:transparent;min-height:38px;cursor:pointer;font-size:14px;font-weight:700}
+.spec .ap{padding:0 6px 0 13px;color:var(--ink)}
+.spec .ap small{color:var(--ink3);font-weight:600;margin-left:4px}
+.spec .del{width:34px;color:var(--ink3);font-size:18px}
+.spec .del:hover{color:var(--red)}
+.pk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.pk div{border-radius:16px;padding:11px 12px;border:1px solid var(--hair);background:var(--glass2)}
+.pk small{display:block;font-size:12px;font-weight:700;color:var(--ink2)}
+.pk b{display:block;font-size:clamp(20px,5.5vw,26px);font-weight:900;letter-spacing:-.02em;line-height:1.2;font-variant-numeric:tabular-nums}
+.pk i{font-style:normal;font-size:12px;color:var(--ink3)}
+.pk .a b{color:var(--orange)}.pk .b b{color:var(--blue)}.pk .c b{color:var(--green)}
+.warn{margin-top:12px;border-radius:14px;padding:11px 13px;font-size:14px;line-height:1.5}
+.warn.ok{background:rgba(52,199,89,.14);color:var(--green)}
+.warn.bad{background:rgba(255,149,0,.16);color:var(--orange)}
+.segc{display:flex;background:var(--glass2);border:1px solid var(--hair);border-radius:12px;padding:3px;gap:3px}
+.segc button{flex:1;min-height:40px;border:0;border-radius:9px;background:transparent;font-size:14px;font-weight:700;color:var(--ink2);cursor:pointer}
+.segc button.on{background:var(--pri);color:#fff}
+.pl svg{width:100%;height:auto;display:block}
+#svgSide{max-height:300px}
+.h3s{font-size:13px;color:var(--ink2);font-weight:700;margin-bottom:4px}
+#svg3d{max-height:440px;margin:0 auto;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+#svg3d.drag{cursor:grabbing}
+.segc.g4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.segc.g4 button{display:flex;align-items:center;gap:8px;padding:6px 8px;text-align:left;line-height:1.25;min-height:52px}
+.segc.g4 svg{width:34px;height:34px;flex:none}.segc.g4 small{display:block;font-size:12px;font-weight:500;opacity:.8}
+.mi{margin-top:8px;border-radius:14px;background:var(--glass2);border:1px solid var(--hair);padding:10px 13px;font-size:13.5px;color:var(--ink2);line-height:1.55}.mi b{color:var(--ink)}
+.cmp{margin-top:12px}.cmp table{font-size:14px}.cmp th,.cmp td{padding:5px 4px;text-align:center;white-space:normal}.cmp th:first-child{text-align:left;color:var(--ink2)}
+.cmp button{width:100%;min-height:38px;border-radius:10px;border:1px solid var(--hair);background:var(--glass2);font-weight:700;cursor:pointer}
+.cmp button.on{background:var(--pri);border-color:transparent;color:#fff}.cmp button:disabled{color:var(--ink3);cursor:default}
+.tp{fill:#FFF6DF;fill-opacity:.88;stroke:#A9752F;stroke-width:.35}.ar{fill:#3A220E}
+.segc.ori button{display:flex;align-items:center;justify-content:center;gap:10px;padding:8px 6px;text-align:left;line-height:1.3}
+.segc.ori svg{overflow:visible;width:76px;height:76px;flex:none}.segc.ori small{display:block;font-size:12px;font-weight:500;opacity:.85}
+@media(max-width:599px){.segc.ori button{flex-direction:column;gap:2px;text-align:center}}
+.bx{margin-top:12px;border-radius:16px;border:1px solid var(--hair);background:var(--glass2);padding:10px 12px}
+.bxh{display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:var(--ink2)}.bxh small{font-weight:500;color:var(--ink3)}
+#svgBox{max-height:230px}
+.b3{display:flex;flex-wrap:wrap;gap:6px;width:100%}.b3 .act{flex:1 1 auto;padding:0 10px}.b3 .act[aria-pressed=true]{background:var(--blue);color:#fff}
+#rpt{display:none}
+@media print{
+  @page{size:A4;margin:12mm}
+  *{transition:none!important}
+  body{background:#fff!important;color:#000;min-height:0}
+  .nav,.sum,#refD,.ctl3,.foot,.cA,.cB,#pres{display:none!important}.pstd{display:none!important}
+  #rpt{display:block;max-width:none}
+  body{display:flex;flex-direction:column}#rpt{order:1}main{order:2}
+  .cC{display:block!important;position:static!important}
+  .app{padding:0!important;max-width:none;width:100%;display:block}.view{display:block!important}
+  .glass{background:#fff!important;box-shadow:none;border:0;padding:0!important;backdrop-filter:none;-webkit-backdrop-filter:none}
+  #rpt h1{font-size:20px}#rpt p{font-size:12px;margin:2px 0 8px}
+  #rpt .g{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}
+  #rpt .g div{display:flex;justify-content:space-between;border-bottom:1px solid #ccc;font-size:12.5px;padding:3px 0}
+  #rpt .r{font-weight:700}
+  #rpt h2{font-size:14px;margin:8px 0 2px}
+  #pfig .hd{margin:10px 0 4px}#pfig .sep{margin:6px 0}#pfig .leg i{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #pfig{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px}#pfig .hd,#pfig .two,#pfig .leg{grid-column:1/-1}#pfig .sep{display:none}#pfig .v3{grid-area:2/1}#pfig .sd{grid-area:2/2;margin:0!important}
+  #svg3d{max-height:260px}#svgL1,#svgL2{max-height:165px}#svgSide{max-height:165px}
+}
+.ctl3{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:8px}
+.rng{flex:1 1 200px;display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;color:var(--ink2)}
+.rng input{flex:1;accent-color:var(--blue);height:32px}
+.rng span{min-width:64px;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
+.pl text{font-family:inherit;font-weight:700}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.two h3{font-size:13px;color:var(--ink2);font-weight:700;margin-bottom:4px;text-align:center}
+@media screen and (min-width:600px){}
+.use{min-height:36px;padding:0 14px;border-radius:18px;border:0;background:var(--pri);color:#fff;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}
+#tPallet tr.cur td{background:rgba(0,122,255,.1)}
+</style>
+<section class="view on pl" id="pallet">
+  <div class="card glass cA" id="fA">
+    <div class="hd"><div class="ic g-orange no">1</div><h2>紙箱</h2><button class="lk" id="fReset">↺ 恢復預設</button></div>
+    <div class="chips" id="pbSaved"></div>
+    <div class="row3">
+      <div class="f"><label for="pbL">長</label><div class="iw"><input type="number" id="pbL" inputmode="decimal" enterkeyhint="next" min="0" value="40"><span>cm</span></div></div>
+      <div class="f"><label for="pbW">寬</label><div class="iw"><input type="number" id="pbW" inputmode="decimal" enterkeyhint="next" min="0" value="30"><span>cm</span></div></div>
+      <div class="f"><label for="pbH">高</label><div class="iw"><input type="number" id="pbH" inputmode="decimal" enterkeyhint="next" min="0" value="25"><span>cm</span></div></div>
+    </div>
+    <p class="note tipk">可打 <kbd>40*30*25</kbd> 或整串貼上<span class="ent">；按 Enter 跳下一格</span></p>
+    <div class="mm" id="mmBox" hidden><span>數字偏大，單位是 mm 嗎？</span><button class="chip" data-mm="pbL,pbW,pbH">換算成 cm</button></div>
+    <div class="row2" style="margin-top:10px">
+      <div class="f"><label for="pbKg">單箱重</label><div class="iw"><input type="number" id="pbKg" inputmode="decimal" enterkeyhint="next" min="0" value="12" step="0.5"><span>kg</span></div></div>
+      <div class="f"><label for="pbQty">出貨箱數</label><div class="iw"><input type="number" id="pbQty" inputmode="numeric" enterkeyhint="next" min="0" value="1000"><span>箱</span></div></div>
+    </div>
+    <div class="bx"><div class="bxh"><span>紙箱立體圖</span><small>依尺寸比例</small></div><svg id="svgBox" viewBox="0 0 360 220" role="img" aria-label="紙箱立體圖，標示長寬高"></svg></div>
+    <div class="f orb" style="margin-top:12px"><label>紙箱放置方式</label>
+      <div class="segc ori" id="pOri"><button class="on" data-o="U"></button><button data-o="W"></button><button data-o="L"></button></div></div>
+    <p class="note" id="pOriTxt"></p>
+    <div class="sv"><label for="pbName">存起來，下次一鍵帶入</label>
+      <div class="svr"><input type="text" class="tx" id="pbName" placeholder="例：A產品" maxlength="20" enterkeyhint="done"><button class="act pri" id="pbSave">＋ 儲存</button></div>
+      <p class="note" id="pbHint" role="status"></p></div>
+  </div>
+  <div class="card glass cB" id="fB">
+    <div class="hd"><div class="ic g-teal no">2</div><h2>棧板</h2><button class="lk" id="pCus" aria-expanded="false" aria-controls="pCusBox">✎ 自訂尺寸</button></div>
+<div class="pg"><button class="chip" data-p="110,110"><span class="t">110×110</span><small>亞洲・T11</small></button><button class="chip" data-p="120,100"><span class="t">120×100</span><small>歐洲・兩岸</small></button><button class="chip" data-p="120,80"><span class="t">120×80</span><small>歐規 EUR</small></button><button class="chip" data-p="121.9,101.6"><span class="t">48×40吋</span><small>北美 GMA</small></button><button class="chip" data-p="106.7,106.7"><span class="t">42×42吋</span><small>北美・歐亞</small></button><button class="chip" data-p="116.5,116.5"><span class="t">116.5×116.5</span><small>澳洲</small></button></div>
+    <div id="pCusBox" hidden>
+    <div class="row2" style="margin-top:10px">
+      <div class="f"><label for="pL">棧板長</label><div class="iw"><input type="number" id="pL" inputmode="decimal" enterkeyhint="next" min="0" value="110"><span>cm</span></div></div>
+      <div class="f"><label for="pW">棧板寬</label><div class="iw"><input type="number" id="pW" inputmode="decimal" enterkeyhint="next" min="0" value="110"><span>cm</span></div></div>
+    </div>
+    <div class="mm" id="mmPal" hidden><span>數字偏大，單位是 mm 嗎？</span><button class="chip" data-mm="pL,pW">換算成 cm</button></div>
+    </div>
+    <div class="row3 lim" style="margin-top:12px">
+      <div class="f"><label for="pMaxH">限高<small>含棧板</small></label><div class="iw"><input type="number" id="pMaxH" inputmode="decimal" enterkeyhint="next" min="0" value="150"><span>cm</span></div></div>
+      <div class="f"><label for="pH">棧板高</label><div class="iw"><input type="number" id="pH" inputmode="decimal" enterkeyhint="next" min="0" value="15"><span>cm</span></div></div>
+      <div class="f"><label for="pMaxKg">限重<small>可不填</small></label><div class="iw"><input type="number" id="pMaxKg" inputmode="decimal" enterkeyhint="next" min="0" value="1000"><span>kg</span></div></div>
+    </div>
+    <div class="sep"></div>
+    <div class="hd"><div class="ic g-purple no">3</div><h2>堆疊方式</h2></div>
+    <div class="f" ><div class="segc g4" id="pMode"></div></div>
+    <div class="mi" id="pInfo"></div>
+    <details class="adv" id="adv"><summary><b>進階設定</b><small id="advTxt"></small></summary>
+    <div class="advb">
+    <div class="row2" style="margin-top:10px">
+      <div class="f"><label for="pOver">外凸<small>每邊允許</small></label><div class="iw"><input type="number" id="pOver" inputmode="decimal" enterkeyhint="next" min="0" value="0" step="0.5"><span>cm</span></div></div>
+      <div class="f" id="pDropBox"><label for="pDrop">交錯耐壓折減</label><div class="iw"><input type="number" id="pDrop" inputmode="decimal" enterkeyhint="next" min="0" max="90" step="5" value="45"><span>%</span></div></div>
+    </div>
+    <div class="f" id="pRuleBox" style="margin-top:10px"><label>每層排列規則</label><div class="segc" id="pRule"><button class="on" data-u="mix" aria-pressed="true">混合方向（裝最多）</button><button data-u="same" aria-pressed="false">全部同方向</button></div></div>
+    <div class="row2 ply" style="margin-top:10px">
+      <div class="f"><label for="flute">楞型</label><select id="flute" class="sel-in"></select></div>
+      <div class="f"><label for="thick">楞高</label><div class="iw"><input type="number" id="thick" inputmode="decimal" step="0.5" value="4"><span>mm</span></div></div>
+      <div class="f"><label for="grade">紙質等級</label><select id="grade" class="sel-in"></select></div>
+    </div>
+    <p class="note">楞型與紙質只用來提醒底層紙箱會不會被壓壞，不影響箱數。</p>
+    </div>
+    </details>
+  </div>
+  <div class="cC">
+  <div class="card glass" id="pres">
+    <div class="hd"><div class="ic g-purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></div><h2>計算結果</h2><button class="act" id="pPrint" title="列印或存成 PDF 報告">🖨️ 列印報告</button></div>
+    <div class="pk" id="pk">
+      <div class="c big"><small>每板合計</small><b id="pTot">—</b><i>箱</i></div>
+      <div class="a big"><small>約需棧板</small><b id="pPlt">—</b><i>板</i></div>
+      <div><small>每層</small><b id="pPer">—</b><i>箱</i></div>
+      <div><small>層數</small><b id="pLay">—</b><i>層</i></div>
+      <div><small>總堆高</small><b id="pHt">—</b><i>cm</i></div>
+      <div><small>每板貨重</small><b id="pKg">—</b><i>kg</i></div>
+      <div><small>面積利用率</small><b id="pUse">—</b><i>%</i></div>
+    </div>
+    <div class="rr"><div><div class="warn ok" id="pMsg" role="status">—</div>
+    <p class="note" id="pNeed"></p></div>
+    <div class="cmp" id="pCmp"></div></div>
+  </div>
+  <div class="card glass" id="pfig">
+    <div class="hd"><div class="ic g-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 10h18M10 3v18"/></svg></div><h2>排列示意圖</h2><span class="tip" id="pPat">—</span></div>
+    <div class="v3"><h3 class="h3s">3D 立體堆疊（可拖曳旋轉）</h3><svg id="svg3d" viewBox="0 0 360 260" role="img" aria-label="棧板 3D 堆疊示意圖"></svg>
+      <div class="ctl3"><div class="b3"><button class="act" id="rot3">↻ 轉 90°</button><button class="act" id="exp3" aria-pressed="false">分解</button><button class="act" id="zin3" aria-label="放大">＋</button><button class="act" id="zout3" aria-label="縮小">－</button><button class="act" id="rst3">重設</button></div>
+        <label class="rng" for="p3Lay">顯示層數<input type="range" id="p3Lay" min="1" max="1" value="1"><span id="p3Txt">—</span></label></div>
+    </div>
+    <div class="sep"></div>
+    <div class="two">
+      <div><h3 id="pT1">每層俯視</h3><svg id="svgL1" viewBox="0 0 200 200" role="img" aria-label="第一層排列俯視圖"></svg></div>
+      <div><h3 id="pT2">側視</h3><svg id="svgL2" viewBox="0 0 200 200" role="img" aria-label="第二層排列或側視圖"></svg></div>
+    </div>
+    <div class="sd" style="margin-top:12px"><h3 class="h3s">側視（正面）</h3><svg id="svgSide" viewBox="0 0 360 220" role="img" aria-label="棧板側視堆疊圖"></svg></div>
+    <div class="leg"><span><i style="background:#F2A54E"></i>長邊朝棧板長方向</span><span><i style="background:#6AA8F5"></i>轉 90°</span><span><i style="background:#B98A55"></i>棧板</span><span><i style="background:#FFF6DF;border:1px solid #A9752F"></i>封箱膠帶</span><span><b>⇈</b> 箱子朝上方向</span></div>
+  </div>
+  </div>
+</section>
+
+<p class="foot">計算結果供參考，實際堆疊請以供應商耐壓數據及實測為準。</p>
+</main>
+<dialog id="refD" aria-labelledby="refT">
+  <div class="hd"><div class="ic g-teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h2M14 11h2M8 15h2M14 15h2M8 19h2M14 19h2"/></svg></div><h2 id="refT">計算方式</h2><button class="tbtn" id="refX" aria-label="關閉"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="refb">
+    <div class="fx"><h3>層數與箱數</h3>
+      <p>箱高依放置方式：立放＝高；橫放＝寬或長（底面跟著改變）</p>
+      <p>限高層數 = (限高 − 棧板高) ÷ 箱高，無條件捨去</p>
+      <p>限重層數 = 累計貨重不超過限重的最多層數</p>
+      <p>六種常用棧板為 ISO 6780 通用尺寸，實際請以客戶或物流商規格為準</p>
+      <p>層數 = <em>兩者取較小值</em>；每板合計 = 各層箱數加總（交錯式奇偶層箱數可能不同）</p></div>
+    <div class="fx"><h3>耐壓提醒（僅適用立放；粗估，只用來提醒，不會改變層數）</h3>
+      <p>BCT = 5.87 × (環壓 × 層數係數 × 0.002) × 周長<sup>0.5</sup> × 底面積<sup>0.25</sup></p>
+      <p>層數係數：楞高 &lt; 4 mm ×1.0 ／ 4–9 mm ×1.8 ／ ≥ 9 mm ×2.5</p>
+      <p>交錯耐壓折減預設 45%：美國紙箱協會（FBA）2021 年公布的研究，相對單箱的耐壓損失為對齊堆疊 12–20%、交錯堆疊 49–54%，換算交錯約比對齊低四成多。也有資料寫 20–30%，請依實測調整。</p>
+      <p>底層上面可再疊層數 = BCT × (1 − 交錯耐壓折減) × <em>0.6</em> ÷ (單箱重 × 9.81)，無條件捨去</p></div>
+    </div>
+</dialog>
+<section id="rpt" aria-hidden="true"></section>
+
+<style>
+.no{font-size:17px;font-weight:800}
+.lk{border:0;background:transparent;color:var(--blue);font-size:13px;font-weight:600;cursor:pointer;min-height:32px;padding:0 4px}
+.rq{font-style:normal;font-size:11px;font-weight:600;color:var(--orange);margin-left:4px}
+.tipk{margin-top:6px}kbd{font:600 12px/1 ui-monospace,Consolas,monospace;padding:2px 5px;border-radius:5px;border:1px solid var(--hair);background:var(--glass2);color:var(--ink2)}
+.f.bad input{border-color:var(--red)}.err{display:block;font-size:12px;font-weight:600;color:var(--red);margin-top:3px}
+.mm{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;padding:6px 6px 6px 12px;border-radius:12px;background:rgba(255,149,0,.14);font-size:13px;font-weight:600;color:var(--orange)}
+#pbSaved:not(:empty){margin:0 0 12px}
+.pg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.pg .chip{border-radius:12px;padding:6px 2px;min-height:48px;font-size:14px;line-height:1.25;white-space:nowrap}.pg small{display:block;font-size:12px;font-weight:500;color:var(--ink3)}.pg .chip.on small{color:#fff}
+.brand small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tbtn.calc{background:#00796B;border-color:transparent;color:#fff}
+#refD{margin:auto;width:min(980px,calc(100vw - 28px));max-height:calc(100dvh - 40px);overflow:auto;border:1px solid var(--hair);border-radius:22px;padding:18px;color:var(--ink);background:var(--bg);box-shadow:0 24px 80px rgba(0,0,0,.35)}
+#refD::backdrop{background:rgba(6,10,30,.5)}
+#refD .hd{margin-bottom:4px}
+.f label{line-height:20px}
+.f label small{line-height:1;font-size:12px;font-weight:500;color:var(--ink3);margin-left:4px}
+.sv{margin-top:14px;padding-top:12px;border-top:1px solid var(--hair)}.sv label{font-size:13px;font-weight:600;color:var(--ink2)}
+.svr{display:flex;gap:8px;margin-top:5px}.svr .act{flex:0 0 auto;padding:0 16px}
+.tx{flex:1;width:100%;height:44px;padding:0 12px;border-radius:12px;border:1.5px solid var(--hair);background:var(--glass2);font-size:15px}
+.adv{margin-top:12px;border:1px solid var(--hair);border-radius:14px;background:var(--glass2);padding:0 12px}.adv[open]{padding-bottom:12px}
+.adv summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;list-style:none;font-size:14px}.adv summary::-webkit-details-marker{display:none}
+.adv summary::after{content:"＋";margin-left:auto;font-weight:700;color:var(--blue)}.adv[open] summary::after{content:"－"}
+#pPrint{flex:0 0 auto;min-height:36px;padding:0 12px;font-size:13px}
+.pg .chip .t{display:inline-block;white-space:nowrap}.pg .chip small,.segc.g4 .nm,.segc small,.act,.pk small,.pk b,#pRule button{white-space:nowrap}.f label{white-space:nowrap}.segc.g4 .nm{display:block}
+.adv summary b{white-space:nowrap;flex:none}
+.adv summary small{font-size:12px;color:var(--ink3);line-height:1.35}
+.pk{grid-template-columns:repeat(6,minmax(0,1fr))}.pk div{grid-column:span 2}.pk .big{grid-column:span 3}.pk div:nth-child(n+6){grid-column:span 3}
+.pk .big b{font-size:32px}
+.cC{display:grid;gap:14px;align-content:start}
+.rr{display:grid;gap:4px}
+/* 電腦橫式：左邊輸入、右邊結果與圖 */
+@media screen and (min-width:600px){
+  .seg{display:flex}.app{padding:16px 20px 32px;gap:16px}.view{gap:16px}.card{padding:16px;border-radius:20px}.hd{margin-bottom:10px}
+  .pl{grid-template-columns:340px minmax(0,1fr);grid-template-rows:auto 1fr}
+  .cA{grid-column:1;grid-row:1}.cB{grid-column:1;grid-row:2;align-self:start}
+  .cC{grid-column:2;grid-row:1 / span 2;gap:16px;align-self:start;position:sticky;top:var(--ct,78px)}
+  .pstd{grid-column:1 / -1}
+  .iw input,.sel-in{height:42px;font-size:16px;border-radius:12px}.iw input{padding:0 34px 0 11px}.iw span{right:10px}
+  .tx{height:42px}.warn{margin-top:12px}
+  .segc.ori button{flex-direction:column;gap:0;text-align:center;padding:5px 4px}.segc.ori svg{width:62px;height:62px}
+  .segc.g4 button{min-height:46px}#svgBox{max-height:170px}
+  .chip{min-height:32px;padding:0 11px;font-size:13px}.chips{margin-top:9px;gap:6px}
+  .pk{grid-template-columns:repeat(10,minmax(0,1fr));margin-top:0}.pk div,.pk div:nth-child(n+6){grid-column:span 2}.pk .big{grid-column:span 5}.pk .big b{font-size:30px}.pk div{padding:8px 10px}.pk b{font-size:23px}
+  .rr{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:0 16px;align-items:start}
+  .cmp th,.cmp td{padding:3px}.cmp button{min-height:32px}
+  #pfig{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:8px 20px;align-items:start;grid-template-rows:auto auto 1fr}
+  .nav{padding-left:20px;padding-right:20px}.nav-in{max-width:1720px}.sel-in{font-size:14px!important;padding:0 22px 0 10px;background-position:right 8px center}
+  #pfig .hd,#pfig .leg{grid-column:1/-1;margin:0}#pfig .sep{display:none}
+  #pfig .v3{grid-column:1;grid-row:2 / span 2}#pfig .two{grid-column:2;grid-row:2}#pfig .sd{grid-column:2;grid-row:3;margin:0!important}
+  #svg3d{height:clamp(300px,calc(100vh - 730px),620px);max-height:none}
+  #svgL1,#svgL2{max-height:220px}#svgSide{max-height:210px}
+  .refb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+  .act{min-height:40px}
+}
+@media screen and (min-width:1360px){.pl{grid-template-columns:320px 340px minmax(0,1fr)!important}}
+@media screen and (min-width:1160px){
+  .pl{grid-template-columns:272px 300px minmax(0,1fr);grid-template-rows:auto}
+  .cA{grid-row:1;align-self:start}.cB{grid-column:2;grid-row:1}.cC{grid-column:3;grid-row:1}
+}
+@media screen and (min-width:1700px){.pk{grid-template-columns:repeat(16,minmax(0,1fr))}.pk .big{grid-column:span 3}.pl{grid-template-columns:350px 370px minmax(0,1fr)!important}}
+
+/* Flat Design 2.0：純色、清楚邊界、單一方向輕陰影、按鈕有按壓回饋 */
+.card{border-radius:10px!important}.sum{border-radius:10px;background:var(--glass)}
+.nav{box-shadow:0 1px 3px rgba(27,39,51,.14)}
+.logo,.ic{border-radius:8px}
+.iw input,.sel-in,.tx{border-radius:6px!important;background-color:var(--glass);border-color:var(--hair)}
+.iw input:focus,.tx:focus,.sel-in:focus{border-color:var(--pri);box-shadow:0 0 0 2px var(--pri)}
+.seg,.segc,.mi,.adv,.bx,.fx,.warn,.mm,.pk div{border-radius:8px}
+.seg a,.segc button{border-radius:6px}
+.chip,.pg .chip,.act,.cmp button,.spec,.tbtn,#refD{border-radius:6px}#refD{border-radius:12px;background:var(--glass)}
+.chip,.act,.cmp button,.spec{background:var(--glass)}
+.act.pri,.chip.on,.segc button.on,.cmp button.on{background:var(--pri);color:#fff;box-shadow:0 1px 2px rgba(27,39,51,.28)}
+.chip:hover,.act:hover,.cmp button:not(:disabled):hover{border-color:var(--pri);background:var(--glass2)}
+.act.pri:hover,.chip.on:hover,.cmp button.on:hover{background:var(--pri);filter:brightness(.92)}
+.segc button:not(.on):hover{background:var(--glass)}
+.chip:active,.act:active,.cmp button:active,.use:active{transform:translateY(1px);box-shadow:none}
+.tbtn{background:var(--glass2);border-color:var(--line)}
+.warn{border-left:4px solid currentColor}
+.pk .c.big{background:var(--green);border-color:var(--green)}.pk .a.big{background:var(--pri);border-color:var(--pri)}
+.pk .big small,.pk .big b,.pk .big i{color:#fff}
+:root[data-theme=dark] .pk .c.big{background:#1B7A48;border-color:#1B7A48}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .pk .c.big{background:#1B7A48;border-color:#1B7A48}}
+
+/* Glassmorphism：單一藍色系漸層＋半透明毛玻璃（背景靜止，不耗效能） */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(60vmax 46vmax at 8% 4%,#F3F9FF,transparent 72%),radial-gradient(56vmax 50vmax at 94% 18%,#6FA6E4,transparent 70%),radial-gradient(60vmax 44vmax at 62% 104%,#DCEBFC,transparent 70%),radial-gradient(46vmax 40vmax at 10% 100%,#6BA2E1,transparent 72%),linear-gradient(150deg,#DCEAFB,#A6C9F0 55%,#86B3E8)}
+:root[data-theme=dark] body::before{background:radial-gradient(60vmax 46vmax at 8% 4%,#1A4B8A,transparent 72%),radial-gradient(56vmax 50vmax at 94% 18%,#2360AE,transparent 70%),radial-gradient(60vmax 44vmax at 62% 104%,#123F7A,transparent 70%),radial-gradient(46vmax 40vmax at 10% 100%,#1D57A0,transparent 72%),linear-gradient(150deg,#071A33,#0A2750 55%,#0E356A)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) body::before{background:radial-gradient(60vmax 46vmax at 8% 4%,#1A4B8A,transparent 72%),radial-gradient(56vmax 50vmax at 94% 18%,#2360AE,transparent 70%),radial-gradient(60vmax 44vmax at 62% 104%,#123F7A,transparent 70%),radial-gradient(46vmax 40vmax at 10% 100%,#1D57A0,transparent 72%),linear-gradient(150deg,#071A33,#0A2750 55%,#0E356A)}}
+.glass,#refD{-webkit-backdrop-filter:blur(22px) saturate(140%);backdrop-filter:blur(22px) saturate(140%)}
+.card{border-radius:22px!important;border:1px solid var(--line);box-shadow:var(--sh),inset 0 1px 0 var(--line)}
+.sum{border-radius:18px}.nav{box-shadow:0 4px 20px rgba(16,62,122,.14)}
+.logo,.ic{border-radius:10px}.logo,.ic,.tbtn.calc{background:linear-gradient(145deg,#3E86DE,#0F4C9E)!important;color:#fff}
+.iw input,.sel-in,.tx{border-radius:12px!important;background-color:var(--glass2)}
+.seg,.segc,.mi,.adv,.bx,.fx,.warn,.mm,.pk div{border-radius:14px}.seg a,.segc button{border-radius:11px}
+.chip,.pg .chip,.act,.cmp button,.spec{border-radius:12px;background:var(--glass2)}.tbtn{border-radius:50%}
+.act.pri,.chip.on,.segc button.on,.cmp button.on,.pg .chip.on{background:linear-gradient(145deg,#2B73D0,#0F4C9E);border-color:rgba(255,255,255,.4);color:#fff;box-shadow:0 4px 12px rgba(15,76,158,.32)}
+.act.pri:hover,.chip.on:hover,.cmp button.on:hover{background:linear-gradient(145deg,#2B73D0,#0F4C9E)}
+.pk .c.big,:root[data-theme=dark] .pk .c.big{background:linear-gradient(145deg,#1D61BB,#0B3C80)!important;border-color:rgba(255,255,255,.4)!important}
+.pk .a.big{background:linear-gradient(145deg,#3B82DA,#1B5DB4)!important;border-color:rgba(255,255,255,.4)!important}
+.sum .k1 b{color:var(--blue)}
+#refD{border-radius:22px;background:color-mix(in srgb,var(--bg) 25%,var(--glass));border:1px solid var(--line)}
+#refD .fx{background:var(--glass)}
+.foot{color:var(--ink)}
+@media print{body::before{display:none!important}.glass{box-shadow:none!important;border:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+/* 不支援毛玻璃的舊瀏覽器：改用較不透明的底色，文字仍清楚 */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass,#refD{background:#E6F0FB}:root[data-theme=dark] .glass,:root[data-theme=dark] #refD{background:#12305A}}
+
+/* 窄一點的電腦視窗（螢幕放大 125–150%、側邊預覽）：仍維持左填寫、右結果 */
+@media screen and (min-width:600px) and (max-width:1159px){
+  .pl{grid-template-columns:minmax(236px,36%) minmax(0,1fr)}
+}
+@media screen and (min-width:600px) and (max-width:959px){
+  .app{padding:12px 12px 24px;gap:12px}.view,.cC{gap:12px}.card{padding:12px;border-radius:18px!important}.nav{padding-left:12px;padding-right:12px}
+  .pk{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.pk div{grid-column:span 2;padding:7px 8px}.pk .big,.pk div:nth-child(n+6){grid-column:span 3}.pk .big b{font-size:28px}.pk b{font-size:20px}
+  .rr{grid-template-columns:minmax(0,1fr)}
+  #pfig{grid-template-columns:minmax(0,1fr)}#pfig .v3,#pfig .two,#pfig .sd{grid-column:1;grid-row:auto}
+  #svg3d{height:300px}.leg{gap:6px 12px;font-size:12px}.b3{gap:5px}.b3 .act{padding:0 6px;font-size:13px}
+  .row2,.row3{gap:6px}.iw input,.sel-in{font-size:15px}.iw input{padding:0 23px 0 8px}.iw span{right:7px;font-size:11px}
+  .segc.g4 button{gap:5px;padding:5px 4px;font-size:13px}.segc.g4 svg{width:26px;height:26px}.segc.ori svg{width:54px;height:54px}.segc.ori button{font-size:13px}
+  .pg{gap:5px}.pg .chip{font-size:12.5px;letter-spacing:-.02em}.pg small{font-size:11px;letter-spacing:0}
+  .svr .act{padding:0 10px}.tx{font-size:14px;padding:0 9px}.adv{padding:0 9px}.lk{font-size:12px}.f label small{margin-left:2px;font-size:11px}
+}
+@media screen and (min-width:600px) and (max-width:759px){.seg{display:none}
+  .segc.g4 button{gap:3px;padding:5px 2px;font-size:12.5px;letter-spacing:-.03em}.segc.g4 svg{width:22px;height:22px}.segc.g4 .nm{white-space:nowrap}
+  .pg .chip{font-size:11.5px}.lim{grid-template-columns:repeat(2,minmax(0,1fr))}.lim .f:last-child{grid-column:1/-1}.segc button{font-size:13px;padding:4px}}
+@media screen and (min-width:1160px) and (max-width:1359px){.app{padding-left:16px;padding-right:16px}.view{gap:12px}.card{padding:14px}.iw input{padding:0 27px 0 9px}.iw span{right:8px;font-size:12px}.pk b{font-size:20px}.pk div{padding:8px}.pg .chip{font-size:13px}}
+.ply .f:last-child{grid-column:1/-1}
+@media(max-width:599px){.row3 .iw input{padding:0 30px 0 10px}.row3 .iw span{right:9px;font-size:12px}}
+@media(max-width:369px){.lim{grid-template-columns:repeat(2,minmax(0,1fr))}.lim .f:last-child{grid-column:1/-1}}
+/* 欄位很窄時，單位移到標題右側，數字才不會被切掉 */
+.cA .iw{container-type:inline-size}
+@container (max-width:98px){.cA .row3 .iw span{top:-14px;right:2px;font-size:11px}.cA .row3 .iw input{padding:0 4px 0 9px}}
+
+/* ===== 電腦一頁式 ===== */
+@media screen{
+html.one{overflow:hidden}
+.one body{zoom:var(--z);width:var(--w);height:var(--h);min-height:0;overflow:hidden;display:flex;flex-direction:column;font-size:14px;line-height:1.45}
+.one .nav{flex:none;padding:4px 14px}.one .nav-in,.one .app{max-width:none}.one .seg,.one .sum{display:none}
+.one .logo{width:30px;height:30px}.one .brand{display:flex;align-items:baseline;gap:12px}.one .brand b{font-size:17px}.one .tbtn{width:34px;height:34px}.one .tbtn svg{width:18px;height:18px}
+.one .app{flex:1;min-height:0;width:100%;padding:10px 12px 4px;gap:4px;grid-template-rows:minmax(0,1fr) auto}
+.one .ent{display:none}.one .foot{padding:0;font-size:12px}
+.one .pl{height:100%;min-height:0;gap:10px;grid-template-columns:238px 262px 282px minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)}
+.one .cC{display:contents}
+.one .card{grid-row:1;grid-column:auto;align-self:stretch;min-height:0;padding:11px 12px;border-radius:16px!important;display:flex;flex-direction:column;overflow:hidden auto;scrollbar-width:thin}
+.one .cA{grid-column:1}.one .cB{grid-column:2;overflow:visible}.one #pres{grid-column:3}.one #pfig{grid-column:4}
+.one .hd{margin-bottom:7px;gap:8px;flex:none}.one .hd h2{font-size:15px}.one .ic{width:26px;height:26px;border-radius:8px;font-size:14px}.one .ic svg{width:15px;height:15px}
+.one .lk{min-height:24px;font-size:12px}.one .f label{font-size:12px;margin-bottom:2px;line-height:17px}.one .f label small{font-size:11px}
+.one .iw input,.one .sel-in,.one .tx{height:34px;font-size:15px;border-radius:9px!important}.one .iw input{padding:0 24px 0 8px}.one .iw span{right:7px;font-size:11px}
+.one .row2,.one .row3{gap:7px;margin-top:0!important}.one .cA .row3+.note{margin:4px 0 5px;font-size:11.5px;white-space:nowrap}
+.one .cA .iw{container-type:normal}
+.one .cA .row3 .iw span{top:-11px;right:2px}.one .cA .row3 .iw input{padding:0 4px 0 9px}
+.one .err{font-size:11px;margin-top:1px}.one .mm{margin-top:5px;padding:3px 4px 3px 8px;font-size:12px}.one .mm .chip{min-height:26px}
+.one .bx{margin-top:8px;flex:1 1 90px;min-height:64px;display:flex;flex-direction:column;padding:6px 8px}.one #svgBox{flex:1;min-height:0;max-height:none}.one .bxh{font-size:12px;flex:none}
+.one .orb{margin-top:8px!important;flex:none}.one .segc.ori button{flex-direction:column;padding:3px 1px;gap:0;font-size:13px;text-align:center}.one .segc.ori svg{width:48px;height:48px}.one .segc.ori small{font-size:11px}
+.one #pOriTxt{font-size:11.5px;margin-top:4px}
+.one .sv{margin-top:6px;padding-top:6px;flex:none}.one .sv>label{display:none}.one .svr{margin-top:0}.one .svr .act{min-height:34px;padding:0 10px;font-size:13px}.one .sv .note{margin-top:2px;font-size:11.5px}.one .sv .note:empty{display:none}
+.one #pbSaved{flex-wrap:nowrap;overflow-x:auto;flex:none;scrollbar-width:thin}.one #pbSaved:not(:empty){margin:0 0 6px}.one .spec{flex:none}.one .spec button{min-height:26px;font-size:12px}.one .spec .ap{padding:0 2px 0 8px}.one .spec .del{width:24px}.one #pbSaved em{display:none}
+.one .pg{gap:5px}.one .pg .chip{min-height:39px;font-size:12.5px;padding:3px 0;border-radius:9px;line-height:1.2}.one .pg small{font-size:11px}
+.one #pCusBox{margin-top:7px}.one .lim{margin-top:7px!important;grid-template-columns:repeat(3,minmax(0,1fr))}.one .lim .f:last-child{grid-column:auto}
+.one .sep{margin:7px 0}.one .segc.g4 button{min-height:40px;padding:3px 5px;gap:6px;font-size:13px}.one .segc.g4 svg{width:27px;height:27px}.one .segc.g4 small{font-size:11px}
+.one .mi{margin-top:6px;padding:5px 9px;font-size:12px;line-height:1.4}
+.one .adv{margin-top:6px;position:relative;padding:0 10px}.one .adv[open]{padding-bottom:0}.one .adv summary{min-height:36px;font-size:13px}.one .adv summary small{font-size:11px;line-height:1.25}
+.one .advb{position:absolute;left:0;right:0;bottom:calc(100% + 6px);z-index:20;padding:12px;border-radius:14px;border:1px solid var(--line);background:color-mix(in srgb,var(--bg) 35%,#fff);box-shadow:0 12px 36px rgba(8,30,64,.35)}
+.one[data-theme=dark] .advb{background:#10294C}
+.one .advb .f,.one .advb .note{margin-top:7px!important}.one .advb .note{font-size:11.5px}.one .segc button{min-height:32px;font-size:12.5px}
+.one .pk{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:6px;margin:0;flex:none}.one .pk div,.one .pk div:nth-child(n+4){grid-column:span 2;padding:4px 8px;border-radius:10px;white-space:nowrap}.one .pk .big,.one .pk div:nth-child(n+6){grid-column:span 3}
+.one .pk small{font-size:11px}.one .pk b,.one .pk i{display:inline}.one .pk b{font-size:17px;margin-right:3px}.one .pk .big b{font-size:25px}.one .pk i{font-size:11px}
+.one .rr{align-items:stretch;display:flex;flex-direction:column;gap:6px;flex:1;min-height:0}.one .rr>div:first-child{display:flex;flex-direction:column;flex:1;min-height:0}
+.one .warn{margin-top:6px;padding:5px 9px;font-size:12px;line-height:1.45;overflow-y:auto;min-height:44px;scrollbar-width:thin}.one #pNeed{font-size:12px;margin-top:3px;flex:none}.one #pres .acts{margin-top:6px;flex:none}.one #pres .act{min-height:32px;font-size:13px}
+.one #pres #pPrint{min-height:25px;padding:0 9px;font-size:12px}.one .cmp{margin:0;flex:none}.one .cmp table{font-size:12px}.one .cmp th,.one .cmp td{padding:2px;font-size:12px;line-height:1.25}.one .cmp button{min-height:25px;border-radius:8px}
+.one #pfig{align-items:stretch;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.15fr)!important;grid-template-rows:auto minmax(0,1fr) auto auto;gap:5px 12px;overflow:hidden}
+.one #pfig .hd,.one #pfig .leg{grid-column:1/-1}.one #pfig .hd{grid-row:1}.one #pfig .v3{grid-column:1/-1;grid-row:2;display:flex;flex-direction:column;min-height:0}
+.one #pfig .two{grid-column:1;grid-row:3}.one #pfig .sd{grid-column:2;grid-row:3}.one #pfig .leg{grid-row:4;margin:0;gap:2px 10px;font-size:11.5px}.one .leg i{width:10px;height:10px;margin-right:3px}
+.one #svg3d{flex:1;height:0;min-height:0;max-height:none}.one #svgL1,.one #svgL2,.one #svgSide{height:calc(var(--h)*.185);max-height:none}
+.one .h3s,.one .two h3{font-size:12px;margin-bottom:2px;text-align:center}.one .v3 .h3s{text-align:left}
+.one .ctl3{flex-wrap:nowrap;margin-top:4px;gap:10px;flex:none}.one .b3{width:auto;flex:none;flex-wrap:nowrap;gap:4px}.one .b3 .act{min-height:28px;padding:0 9px;font-size:12px;border-radius:9px}.one .rng{flex:1;font-size:12px;gap:6px;white-space:nowrap}.one .rng input{height:22px;width:40px}.one .rng span{min-width:46px}
+.one #refD{width:min(900px,calc(var(--w) - 40px));max-height:calc(var(--h) - 40px)}
+}
+@media screen and (prefers-color-scheme:dark){.one:not([data-theme=light]) .advb{background:#10294C}}
+</style>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const FLUTES=[['A楞',5],['B楞',3],['C楞',4],['E楞',1.5],['AB楞',7.5],['自訂',null]];
+const GRADES=[
+  {n:'K-A',r:200,k:'牛皮優等'},{n:'K-B',r:170,k:'牛皮標準'},{n:'C-A',r:150,k:'瓦楞優等'},
+  {n:'C-B',r:120,k:'瓦楞標準'},{n:'B-A',r:90,k:'再生優等'},{n:'W',r:70,k:'廢紙回收'}];
+const kOf=t=>t>=9?2.5:t>=4?1.8:1.0;
+$('flute').innerHTML=FLUTES.map((f,i)=>`<option value="${i}"${i===2?' selected':''}>${f[0]}</option>`).join('');
+$('grade').innerHTML=GRADES.map((g,i)=>`<option value="${i}"${i===2?' selected':''}>${g.n} ${g.k}</option>`).join('');
+
+const num=id=>{const v=parseFloat($(id).value);return isFinite(v)?v:NaN};
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+/* pallet */
+let AX=['L','W','H'];
+let pMode='col',ori='U'; /* ori: U=立放, W=橫放(寬當高), L=橫放(長當高) */
+const ONAME={U:'立放',W:'橫放（寬當高）',L:'橫放（長當高）'};
+const pose=(o,a,b,h)=>{if(o==='U')return[a,b,h];const [x,y,z]=o==='W'?[a,h,b]:[b,h,a];return[Math.max(x,y),Math.min(x,y),z]};
+function setOri(o){ori=o;$('pOri').querySelectorAll('button').forEach(b=>{const t=b.dataset.o===o;b.classList.toggle('on',t);b.setAttribute('aria-pressed',t)})}
+function gridR(x0,y0,cols,rows,w,h,r){const a=[];for(let i=0;i<cols;i++)for(let j=0;j<rows;j++)a.push({x:x0+i*w,y:y0+j*h,w,h,r});return a}
+let rule='mix';
+function layout(PL,PW,L,W){
+  const fl=v=>Math.floor(v+1e-6),c=[];
+  const g=(a,b,r)=>gridR(0,0,fl(PL/a),fl(PW/b),a,b,r);
+  c.push({k:'整齊排列',rs:g(L,W,0)},{k:'整齊排列（轉 90°）',rs:g(W,L,1)});
+  if(rule==='mix'){
+  for(let i=1;i*L<PL;i++){const A=gridR(0,0,i,fl(PW/W),L,W,0),B=gridR(i*L,0,fl((PL-i*L)/W),fl(PW/L),W,L,1);if(B.length)c.push({k:'混合排列',rs:A.concat(B)})}
+  for(let i=1;i*L<PW;i++){const A=gridR(0,0,fl(PL/W),i,W,L,1),B=gridR(0,i*L,fl(PL/L),fl((PW-i*L)/W),L,W,0);if(B.length)c.push({k:'混合排列',rs:A.concat(B)})}
+  }
+  let best=c[0];for(const x of c)if(x.rs.length>best.rs.length)best=x;
+  const uL=Math.max(0,...best.rs.map(r=>r.x+r.w)),uW=Math.max(0,...best.rs.map(r=>r.y+r.h));
+  return {...best,uL,uW};
+}
+/* 四種堆疊方式：A＝奇數層、B＝偶數層 */
+const MODES={
+  col:{n:'重疊式',s:'柱狀',t:'每層相同',g:'四個角上下對齊，耐壓最好',b:'各層沒有咬合，運輸震動時較容易傾倒',u:'較重、耐壓要求高，而且會纏膜或打包帶固定的貨物'},
+  brick:{n:'交錯式',s:'磚塊',t:'偶數層（轉 90°）',g:'層與層咬合，穩定不易滑落',b:'角柱沒對齊，耐壓會下降',u:'長寬比接近 2:1、較輕或耐壓足夠的紙箱'},
+  pin:{n:'旋轉交錯式',s:'風車',t:'偶數層（反向旋轉）',g:'四面都咬合，抗震防倒最好；中間空隙可通風',b:'中間容易有空洞，耐壓較弱',u:'方形或近方形棧板、需要透氣的貨物'},
+  split:{n:'正反交錯式',s:'對調',t:'偶數層（翻轉 180°）',g:'棧板填得滿，又有層間咬合',b:'很挑紙箱長寬比例，尺寸不合容易有空隙',u:'自動碼垛機，或箱規已配合棧板設計的貨物'}};
+const bound=rs=>({rs,uL:Math.max(0,...rs.map(r=>r.x+r.w)),uW:Math.max(0,...rs.map(r=>r.y+r.h))});
+const mirror=(b,fx,fy)=>bound(b.rs.map(r=>({...r,x:fx?b.uL-r.x-r.w:r.x,y:fy?b.uW-r.y-r.h:r.y})));
+function pinwheel(PL,PW,L,W){
+  const e=1e-6;let best=null;
+  for(let m=1;m*L<=PL+e;m++)for(let n=1;n*W<=PW+e;n++){
+    const a=m*L,b=n*W,p1=Math.floor((PL-a)/W+e),q1=Math.floor((PW-b)/L+e);
+    /* 兩種合法的風車形狀，各取能放的最大值 */
+    for(const [p,q] of [[Math.min(p1,Math.floor(a/W+e)),q1],[p1,Math.min(q1,Math.floor(b/L+e))]]){
+      if(p<1||q<1)continue;
+      const c=p*W,d=q*L;
+      if(!((a>=c-e&&d>=b-e)||(a<=c+e&&d<=b+e)))continue;
+      const k=2*(m*n+p*q),h=Math.abs(a-c)*Math.abs(d-b);
+      if(!best||k>best.k||k===best.k&&h<best.h-e)best={k,h,m,n,p,q,a,b,c,d};
+    }}
+  if(!best)return null;
+  const {m,n,p,q,a,b,c,d}=best;
+  return{...bound([...gridR(0,0,m,n,L,W,0),...gridR(a,0,p,q,W,L,1),...gridR(c,d,m,n,L,W,0),...gridR(0,b,p,q,W,L,1)]),hole:[Math.abs(a-c),Math.abs(d-b)]};
+}
+function mixed(PL,PW,L,W){
+  const fl=v=>Math.floor(v+1e-6);let best=null;
+  const go=(A,B)=>{if(A.length&&B.length&&(!best||A.length+B.length>best.length))best=A.concat(B)};
+  for(let i=1;i*L<PL;i++)go(gridR(0,0,i,fl(PW/W),L,W,0),gridR(i*L,0,fl((PL-i*L)/W),fl(PW/L),W,L,1));
+  for(let i=1;i*L<PW;i++)go(gridR(0,0,fl(PL/W),i,W,L,1),gridR(0,i*L,fl(PL/L),fl((PW-i*L)/W),L,W,0));
+  return best&&bound(best);
+}
+function pattern(m,PL,PW,L,W){
+  const fl=v=>Math.floor(v+1e-6),sq=Math.abs(L-W)<1e-6;
+  if(PL*PW/(L*W)>MAXPER)return null; /* 尺寸過小：避免畫面卡住 */
+  if(m==='col'){const A=layout(PL,PW,L,W);return A.rs.length?{A,B:A}:null}
+  if(sq)return null;
+  if(m==='brick'){const A=bound(gridR(0,0,fl(PL/L),fl(PW/W),L,W,0)),B=bound(gridR(0,0,fl(PL/W),fl(PW/L),W,L,1));return A.rs.length&&B.rs.length?{A,B}:null}
+  const A=m==='pin'?pinwheel(PL,PW,L,W):mixed(PL,PW,L,W);
+  return A?{A,B:m==='pin'?mirror(A,1,0):mirror(A,1,1),hole:A.hole}:null;
+}
+const MAXPER=1500;
+const cntOf=(p,n)=>Math.ceil(n/2)*p.A.rs.length+Math.floor(n/2)*p.B.rs.length;
+function maxLay(p,h,room,wt,maxKg){
+  const byH=Math.max(0,Math.floor(room/h+1e-6));let n=byH;
+  if(wt>0&&isFinite(maxKg)&&maxKg>0)while(n>0&&cntOf(p,n)*wt>maxKg+1e-6)n--;
+  return{n,lim:n<byH?'限重':'限高'};
+}
+/* 填寫檢查：正在輸入的空格先不報錯，離開欄位才提醒 */
+const REQ=['pbL','pbW','pbH','pL','pW','pMaxH'],OPT=['pbKg','pbQty','pH','pMaxKg','pOver','pDrop','thick'];
+let cusOpen=false; /* 自訂棧板尺寸：非常用尺寸時一定展開 */
+function check(){
+  const v=i=>$(i).value.trim(),n=i=>parseFloat(v(i));
+  const show=(i,m)=>{const f=$(i).closest('.f');let e=f.querySelector('.err');f.classList.toggle('bad',!!m);$(i).setAttribute('aria-invalid',!!m);
+    if(m){if(!e){e=document.createElement('span');e.className='err';f.append(e)}if(e.textContent!==m)e.textContent=m}else if(e)e.remove()};
+  for(const i of REQ)show(i,!v(i)?(document.activeElement===$(i)?'':'請填寫'):n(i)<=0?'要大於 0':i==='pMaxH'&&n(i)<=(n('pH')||0)?`要大於棧板高 ${v('pH')}`:'');
+  for(const i of OPT)show(i,n(i)<0?'不能是負數':'');
+  const std=[...document.querySelectorAll('.chip[data-p]')].some(c=>c.dataset.p===`${n('pL')},${n('pW')}`);
+  if(!std)cusOpen=true;$('pCusBox').hidden=!cusOpen;$('pCus').setAttribute('aria-expanded',cusOpen);
+  $('mmBox').hidden=!['pbL','pbW','pbH'].some(i=>n(i)>150);$('mmPal').hidden=!['pL','pW'].some(i=>n(i)>300);
+  const o=i=>$(i).selectedOptions[0].textContent;
+  $('advTxt').textContent=`${o('flute')}・${o('grade')}・外凸 ${v('pOver')||0} cm`+(pMode==='col'?(rule==='same'?'・全部同方向':''):`・折減 ${v('pDrop')||0}%`);
+}
+function pallet(){
+  check();keep();if(ready)fitSoon();
+  const bL=num('pbL')||0,bW=num('pbW')||0,bH=num('pbH')||0,[L,W,H]=pose(ori,bL,bW,bH),wt=num('pbKg')||0,qty=Math.max(0,parseInt($('pbQty').value)||0);
+  const M=MODES[pMode];
+  $('pInfo').innerHTML=`<b>優點：</b>${M.g}<br><b>缺點：</b>${M.b}<br><b>適合：</b>${M.u}`;
+  $('pRuleBox').hidden=pMode!=='col';$('pDrop').disabled=pMode==='col';$('pDropBox').style.opacity=pMode==='col'?.5:1;
+  const k=kOf(num('thick')||0),g=GRADES[+$('grade').value];
+  const bctP=ori==='U'&&L>0&&W>0?5.87*(g.r*k*0.002)*Math.sqrt((L+W)*2)*Math.pow(L*W,.25):NaN;
+  markSpec(bL,bW,bH,wt);drawPose(bL,bW,bH);
+  $('pOriTxt').textContent=L>0&&W>0&&H>0?`${ONAME[ori]}：底面 ${L} × ${W} cm，每層高 ${H} cm`:'';
+  const PL=num('pL'),PW=num('pW'),pH=num('pH')||0,maxH=num('pMaxH'),maxKg=num('pMaxKg'),ov=Math.max(0,num('pOver')||0);
+  const ok=L>0&&W>0&&H>0&&PL>0&&PW>0&&maxH>pH;
+  const ids=['pPer','pLay','pTot','pKg','pHt','pUse'];
+  const tiny=ok&&(PL+2*ov)*(PW+2*ov)/(L*W)>MAXPER;
+  if(!ok||tiny){
+    [...ids,'sTot','sPer','sLay','sNeed','pPat'].forEach(i=>$(i).textContent='—');
+    $('pMsg').textContent=tiny?'紙箱尺寸太小（一層會超過 1,500 箱），請確認單位是 cm。':L>0&&W>0&&H>0&&PL>0&&PW>0?(maxH>0?'「限高」已包含棧板高，必須大於棧板高，請重新輸入。':'請輸入限高（含棧板）。'):'請輸入紙箱長、寬、高與棧板尺寸，數字要大於 0。';
+    $('pMsg').className='warn bad';$('pNeed').textContent='';$('pPlt').textContent='—';$('pCmp').innerHTML='';
+    ['svgL1','svgL2','svgSide'].forEach(i=>$(i).innerHTML='');s3={};draw3D();return}
+  document.querySelectorAll('.chip[data-p]').forEach(c=>{const [a,b]=c.dataset.p.split(',').map(Number);c.classList.toggle('on',a===PL&&b===PW||a===PW&&b===PL)});
+  const EL=PL+2*ov,EW=PW+2*ov,want=pattern(pMode,EL,EW,L,W),fall=!want&&pMode!=='col'?pattern('col',EL,EW,L,W):null;
+  const p=want||fall||{A:bound([]),B:bound([])},inter=!!want&&pMode!=='col';
+  const nA=p.A.rs.length,nB=p.B.rs.length;
+  let {n:layers,lim}=maxLay(p,H,maxH-pH,wt,maxKg);if(!nA)layers=0;
+  const drop=inter?Math.min(90,Math.max(0,num('pDrop')||0))/100:0;
+  const layS=isFinite(bctP)&&wt>0?Math.floor(bctP*(1-drop)*0.6/(wt*9.81)):Infinity;
+  const tot=cntOf(p,layers),per=nA===nB?`${nA}`:`${nA}/${nB}`;
+  $('pPer').textContent=per;$('pLay').textContent=layers;$('pTot').textContent=tot.toLocaleString('zh-TW');
+  $('pKg').textContent=wt>0?Math.round(tot*wt).toLocaleString('zh-TW'):'—';
+  $('pHt').textContent=(pH+layers*H).toFixed(1);
+  $('pUse').textContent=((nA+nB)/2*L*W/(PL*PW)*100).toFixed(1);
+  $('pCmp').innerHTML='<table><thead><tr><th>每板箱數<br>（點數字套用）</th><th>立放</th><th>橫放<br>寬當高</th><th>橫放<br>長當高</th></tr></thead><tbody>'+Object.entries(MODES).map(([m,x])=>`<tr><th>${x.n}</th>`+['U','W','L'].map(o=>{
+    const [l,w,h]=pose(o,bL,bW,bH),q=pattern(m,EL,EW,l,w),c=q?cntOf(q,maxLay(q,h,maxH-pH,wt,maxKg).n):0;
+    return `<td><button data-cm="${m}" data-co="${o}" class="${m===pMode&&o===ori?'on':''}"${q?'':' disabled'} aria-label="套用 ${x.n} ${ONAME[o]}">${q?c:'排不出'}</button></td>`}).join('')+'</tr>').join('')+'</tbody></table>';
+  let msg=`層數由「${lim}」決定。`,bad=false;
+  if(!nA){msg='紙箱比棧板大，放不下，請確認尺寸或允許外凸。';bad=true}
+  else{
+    if(fall){msg=`這個尺寸排不出「${M.n}」，以下先用重疊式計算。`+msg;bad=true}
+    if(nA!==nB)msg+=`奇數層 ${nA} 箱、偶數層 ${nB} 箱。`;
+    if(want&&want.hole&&want.hole[0]*want.hole[1]>.01)msg+=`中央空洞約 ${+want.hole[0].toFixed(1)} × ${+want.hole[1].toFixed(1)} cm。`;
+    if(inter&&pMode==='brick'){const r=Math.max(L,W)/Math.min(L,W);if(r<1.7||r>2.3)msg+=`底面長寬比是 ${r.toFixed(2)}:1，離 2:1 較遠，咬合效果會打折。`}
+    if(ori!=='U'){msg+='注意：橫放時耐壓會明顯變低，強度公式不適用，請先向供應商確認或實測。箱上箭頭會朝側面，也請確認內容物與客戶可接受。';bad=true}
+    else if(layers-1>layS){msg+=`注意：依目前強度公式${drop?`（已扣交錯折減 ${Math.round(drop*100)}%）`:''}，底層紙箱上面約只能再疊 ${layS} 層，目前要疊 ${layers-1} 層，可能被壓壞，請以實測耐壓確認。`;bad=true}
+    if(!(wt>0))msg+='還沒輸入單箱重，所以沒有檢查限重和耐壓。';
+    if(!layers){msg=lim==='限重'?`限重 ${maxKg} kg 連一層（${+(nA*wt).toFixed(1)} kg）都放不下，請確認限重或單箱重。`:`限高扣掉棧板高只剩 ${+(maxH-pH).toFixed(1)} cm，放不下一層（每層高 ${H} cm）。`;bad=true}
+    else if(!inter)msg+='各層沒有咬合，建議加纏繞膜或護角。';
+  }
+  $('pMsg').textContent=msg;$('pMsg').className='warn '+(bad?'bad':'ok');
+  $('pNeed').textContent=tot>0&&qty>0?`出貨 ${qty.toLocaleString('zh-TW')} 箱約需 ${Math.ceil(qty/tot)} 板（最後一板 ${qty%tot||tot} 箱）。`:'';
+  $('sTot').textContent=tot.toLocaleString('zh-TW')+' 箱';$('sPer').textContent=per+' 箱';$('sLay').textContent=layers+' 層';
+  $('sNeed').textContent=tot>0&&qty>0?Math.ceil(qty/tot).toLocaleString('zh-TW')+' 板':'—';
+  AX=baseAx(ori,bL,bW,bH);
+  const mid=b=>b.rs.map(r=>({...r,x:r.x+(PL-b.uL)/2,y:r.y+(PW-b.uW)/2}));
+  const L1=mid(p.A),L2=mid(p.B);
+  $('pT1').textContent=inter?'奇數層（俯視）':'每層（俯視）';
+  $('pT2').textContent=inter?M.t:'每層相同';
+  drawTop('svgL1',PL,PW,ov,L1);drawTop('svgL2',PL,PW,ov,L2);
+  $('pPlt').textContent=tot>0&&qty>0?Math.ceil(qty/tot).toLocaleString('zh-TW'):'—';
+  $('pPat').textContent=(ori==='U'?'立放':'橫放')+' · '+(inter?M.n:'重疊式');
+  drawSide(PL,pH,H,layers,L1,L2,maxH);
+  const r=$('p3Lay'),wasMax=+r.value>=+r.max;r.max=Math.max(1,layers);if(wasMax||+r.value>layers)r.value=Math.max(1,layers);
+  s3={ax:AX,inter,ok:layers>0&&nA>0,PL,PW,pH,H,layers,A:L1,B:L2};draw3D();
+}
+/* 箱面標示：膠帶沿長邊封在上下蓋（並折到端面），向上箭頭印在四個側面，指向箱子原本的上方 */
+const baseAx=(o,a,b,h)=>o==='U'?['L','W','H']:o==='W'?(a>=h?['L','H','W']:['H','L','W']):(b>=h?['W','H','L']:['H','W','L']);
+function faceMark(ax,hs,i,D,M,fi=1){
+  const iL=ax.indexOf('L'),iW=ax.indexOf('W'),iH=ax.indexOf('H'),cm=v=>v.map(t=>t.map(k=>k.toFixed(1)).join(',')).join(' ');
+  const pt=(a,va,b,vb)=>{const f=[0,0,0];f[i]=fi*D[i];f[a]=va;f[b]=vb;return M(f)};
+  const quad=(a,a0,a1,b,b0,b1)=>`<polygon class="tp" points="${cm([pt(a,a0,b,b0),pt(a,a1,b,b0),pt(a,a1,b,b1),pt(a,a0,b,b1)])}"/>`;
+  const tw=Math.min(5,D[iW]*.22)/2,mw=D[iW]/2;let o='';
+  if(i===iH)return quad(iL,0,D[iL],iW,mw-tw,mw+tw);
+  if(i===iL){const t=Math.min(6,D[iH]*.2);o+=quad(iH,0,t,iW,mw-tw,mw+tw)+quad(iH,D[iH]-t,D[iH],iW,mw-tw,mw+tw)}
+  const u=i===iL?iW:iL,m=Math.min(D[u],D[iH]),c=D[u]/2,y0=D[iH]/2,h=m*.24,w=m*.11;
+  const q=(du,dh)=>pt(u,c+du,iH,y0+hs*dh);
+  for(const s of [-1,1]){const k=s*m*.15;
+    o+=`<polygon class="ar" points="${cm([q(k,h),q(k-w,h*.2),q(k-w*.38,h*.2),q(k-w*.38,-h*.7),q(k+w*.38,-h*.7),q(k+w*.38,h*.2),q(k+w,h*.2)])}"/>`}
+  return o+`<polygon class="ar" points="${cm([q(-m*.28,-h*.85),q(m*.28,-h*.85),q(m*.28,-h),q(-m*.28,-h)])}"/>`;
+}
+const axOf=(ax,r)=>r?[ax[1],ax[0],ax[2]]:ax;
+/* 放置方式小圖：依實際尺寸比例，左側線段＝每層高度 */
+function poseIcon(o,a,b,h){
+  if(!(a>0&&b>0&&h>0))[a,b,h]=[40,30,25];
+  const D=pose(o,a,b,h),ax=baseAx(o,a,b,h),[w,d,z]=D,c=.866,R=Math.hypot(a,b,h)*.56;
+  const P=(x,y,t)=>[(x-w/2-y+d/2)*c,(x-w/2+y-d/2)*.5-(t-z/2)],M=f=>P(...f);
+  const poly=(v,f)=>`<polygon points="${v.map(t=>P(...t).map(k=>k.toFixed(1)).join(',')).join(' ')}" fill="${f}" stroke="#7A4E25" stroke-width="${(R*.018).toFixed(2)}" stroke-linejoin="round"/>`;
+  const [x0,y0]=P(0,d,0),lx=x0-R*.17,t=R*.07,ln=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+  return `<svg viewBox="${[-R*1.17,-R,R*2.17,R*2].map(v=>v.toFixed(1)).join(' ')}" aria-hidden="true">`+
+    poly([[w,0,0],[w,d,0],[w,d,z],[w,0,z]],'#D9862E')+poly([[0,d,0],[w,d,0],[w,d,z],[0,d,z]],'#F2A54E')+poly([[0,0,z],[w,0,z],[w,d,z],[0,d,z]],'#F8C88C')+
+    [0,1,2].map(i=>faceMark(ax,1,i,D,M)).join('')+
+    `<g stroke="currentColor" stroke-width="${(R*.045).toFixed(2)}" stroke-linecap="round">${ln(lx,y0,lx,y0-z)}${ln(lx-t,y0,lx+t,y0)}${ln(lx-t,y0-z,lx+t,y0-z)}</g></svg>`;
+}
+/* 紙箱立體圖：正面＝長×高，右側＝寬×高 */
+function drawBox(L,W,H){
+  const s=$('svgBox');
+  if(!(L>0&&W>0&&H>0)){s.setAttribute('viewBox','0 0 360 60');s.innerHTML=`<text x="180" y="35" text-anchor="middle" fill="${css('--ink3')}" font-size="14">請輸入紙箱長、寬、高</text>`;return}
+  const kx=.52,ky=.3,sc=Math.min(220/(L+W*kx),150/(H+W*ky)),l=L*sc,h=H*sc,dx=W*kx*sc,dy=W*ky*sc;
+  const x0=(360-l-dx)/2,y0=10+dy; /* 正面左上角 */
+  const M=f=>[x0+(f[0]+f[1]*kx)*sc,y0+h-(f[2]+f[1]*ky)*sc],D=[L,W,H],ax=['L','W','H'];
+  const poly=(v,f)=>`<polygon points="${v.map(t=>M(t).map(k=>k.toFixed(1)).join(',')).join(' ')}" fill="${f}" stroke="#8A5A2B" stroke-width="1.5" stroke-linejoin="round"/>`;
+  const O=css('--orange'),B=css('--blue'),G=css('--green'),yb=y0+h;
+  s.setAttribute('viewBox',`0 0 360 ${Math.ceil(yb+36)}`);
+  s.innerHTML=
+  poly([[0,0,H],[L,0,H],[L,W,H],[0,W,H]],'#F3CF98')+poly([[0,0,0],[L,0,0],[L,0,H],[0,0,H]],'#DDA562')+poly([[L,0,0],[L,W,0],[L,W,H],[L,0,H]],'#B97C3E')+
+  faceMark(ax,1,2,D,M)+faceMark(ax,1,1,D,M,0)+faceMark(ax,1,0,D,M)+
+  `<g stroke-width="2" stroke-linecap="round"><line x1="${x0}" y1="${yb+10}" x2="${x0+l}" y2="${yb+10}" stroke="${O}"/><line x1="${x0+l+9}" y1="${yb+5}" x2="${x0+l+dx+9}" y2="${yb-dy+5}" stroke="${B}"/><line x1="${x0-10}" y1="${y0}" x2="${x0-10}" y2="${yb}" stroke="${G}"/></g>
+  <g font-size="14"><text x="${x0+l/2}" y="${yb+28}" text-anchor="middle" fill="${O}">長 ${L} cm</text><text x="${x0+l+dx/2+16}" y="${yb-dy/2+20}" fill="${B}">寬 ${W}</text><text x="${x0-17}" y="${y0+h/2+5}" text-anchor="end" fill="${G}">高 ${H}</text></g>`;
+}
+function drawPose(a,b,h){
+  drawBox(a,b,h);
+  const set=(o,n,t)=>{$('pOri').querySelector(`[data-o=${o}]`).innerHTML=poseIcon(o,a,b,h)+`<span>${n}<small>${t}</small></span>`},cm=v=>v>0?' '+v:'';
+  set('U','立放','層高'+cm(h));set('W','橫放','寬當高'+cm(b));set('L','橫放','長當高'+cm(a));
+}
+function drawTop(id,PL,PW,ov,rs){
+  const s=$(id),m=12,sc=Math.min((200-2*m)/(PL+2*ov),(200-2*m)/(PW+2*ov));
+  const X=x=>m+(x+ov)*sc,Y=y=>m+(y+ov)*sc;
+  let o=`<rect x="${X(0)}" y="${Y(0)}" width="${PL*sc}" height="${PW*sc}" fill="#B98A55" rx="2"/>`;
+  for(let i=1;i<6;i++)o+=`<line x1="${X(0)}" x2="${X(PL)}" y1="${Y(PW*i/6)}" y2="${Y(PW*i/6)}" stroke="#8A5A2B" stroke-width="1"/>`;
+  rs.forEach((r,i)=>{o+=`<rect x="${X(r.x)+.8}" y="${Y(r.y)+.8}" width="${r.w*sc-1.6}" height="${r.h*sc-1.6}" rx="2" fill="${r.r?'#6AA8F5':'#F2A54E'}" stroke="${r.r?'#0A64D6':'#C46A00'}" stroke-width="1"/>`;
+    if(Math.min(r.w,r.h)*sc>9)o+=faceMark(axOf(AX,r.r),1,2,[r.w,r.h,1],f=>[X(r.x+f[0]),Y(r.y+f[1])]);if(r.w*sc>16&&r.h*sc>12){const fs=Math.min(9,r.h*sc/3.2);o+=`<text x="${X(r.x)+3.5}" y="${Y(r.y)+fs+2}" font-size="${fs}" fill="#fff">${i+1}</text>`}});
+  s.setAttribute('viewBox',`0 0 200 ${Math.ceil(2*m+(PW+2*ov)*sc)}`);s.innerHTML=o;
+}
+function drawSide(PL,pH,H,layers,A,B,maxH){
+  const s=$('svgSide'),m=16,tot=pH+layers*H,top=Math.max(tot,maxH)||1,sc=Math.min(300/PL,180/top);
+  const x0=(360-PL*sc)/2,base=200,ink=css('--ink2');
+  let o=`<rect x="${x0}" y="${base-pH*sc}" width="${PL*sc}" height="${pH*sc}" fill="#B98A55"/>`;
+  for(const f of [0,.45,.9])o+=`<rect x="${x0+PL*sc*f}" y="${base-pH*sc*0.55}" width="${PL*sc*0.1}" height="${pH*sc*0.55}" fill="#6B4423"/>`;
+  const front=rs=>{const y=Math.min(...rs.map(r=>r.y));return rs.filter(r=>Math.abs(r.y-y)<0.01)};
+  if(layers>90)o+=`<rect x="${x0}" y="${base-tot*sc}" width="${PL*sc}" height="${layers*H*sc}" fill="#F2A54E"/>`;
+  else for(let k=0;k<layers;k++){const rs=front(k%2?B:A),yb=base-pH*sc-(k+1)*H*sc;
+    rs.forEach(r=>o+=`<rect x="${x0+r.x*sc+.6}" y="${yb+.6}" width="${r.w*sc-1.2}" height="${H*sc-1.2}" fill="${r.r?'#6AA8F5':'#F2A54E'}" stroke="${r.r?'#0A64D6':'#C46A00'}"/>`+(Math.min(r.w,H)*sc>9?faceMark(axOf(AX,r.r),1,1,[r.w,1,H],f=>[x0+(r.x+f[0])*sc,yb+(H-f[2])*sc],0):''))}
+  if(isFinite(maxH)&&maxH>0){const ly=base-maxH*sc;o+=`<line x1="${x0-6}" x2="${x0+PL*sc+6}" y1="${ly}" y2="${ly}" stroke="${css('--red')}" stroke-dasharray="5 4" stroke-width="1.5"/><text x="${x0+PL*sc+8}" y="${ly+4}" font-size="11" fill="${css('--red')}">限高 ${maxH}</text>`}
+  o+=`<line x1="${x0-10}" x2="${x0-10}" y1="${base}" y2="${base-tot*sc}" stroke="${ink}" stroke-width="1.5"/><text x="${x0-14}" y="${base-tot*sc/2+4}" text-anchor="end" font-size="12" fill="${ink}">${tot.toFixed(0)} cm</text>`;
+  s.setAttribute('viewBox',`0 ${Math.floor(base-top*sc-m)} 360 ${Math.ceil(top*sc+m+6)}`);s.innerHTML=o;
+}
+{const q=(x,y,w,h,r)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1" fill="${r?'#6AA8F5':'#F2A54E'}" stroke="#fff" stroke-width=".8"/>`;
+ const IC={col:q(4,5,13,7)+q(17,5,13,7)+q(4,13,13,7)+q(17,13,13,7)+q(4,21,13,7)+q(17,21,13,7),
+  brick:q(4,5,13,7)+q(17,5,13,7)+q(4,13,8,7,1)+q(12.5,13,9,7,1)+q(22,13,8,7,1)+q(4,21,13,7)+q(17,21,13,7),
+  pin:q(4,4,16,10)+q(20,4,10,16,1)+q(14,20,16,10)+q(4,14,10,16,1),
+  split:q(4,4,15,8.6)+q(4,12.7,15,8.6)+q(4,21.4,15,8.6)+q(19,4,11,13,1)+q(19,17,11,13,1)};
+ $('pMode').innerHTML=Object.entries(MODES).map(([m,x])=>`<button data-m="${m}"><svg viewBox="0 0 34 34" aria-hidden="true">${IC[m]}</svg><span><span class="nm">${x.n}</span><small>${x.s}</small></span></button>`).join('')}
+function setMode(m){pMode=m;$('pMode').querySelectorAll('button').forEach(b=>{const t=b.dataset.m===m;b.classList.toggle('on',t);b.setAttribute('aria-pressed',t)})}
+setMode('col');
+$('pMode').addEventListener('click',e=>{const b=e.target.closest('button');if(b){setMode(b.dataset.m);pallet()}});
+$('pCmp').addEventListener('click',e=>{const b=e.target.closest('button');if(b){setMode(b.dataset.cm);setOri(b.dataset.co);pallet()}});
+
+/* 3D isometric stack */
+let s3={},yaw=45,pitch=35,zoom=1,boom=false;
+function rotR(rs,PL,PW,n){let a=rs,L=PL,W=PW;for(let i=0;i<n;i++){a=a.map(r=>({...r,x:r.y,y:L-r.x-r.w,w:r.h,h:r.w}));[L,W]=[W,L]}return{rs:a,L,W}}
+function order(rs){
+  const n=rs.length,before=rs.map(()=>[]),deg=new Array(n).fill(0),out=[];
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++){if(i===j)continue;const a=rs[i],b=rs[j];
+    if(a.x+a.w<=b.x+1e-6&&a.y<b.y+b.h&&b.y<a.y+a.h||a.y+a.h<=b.y+1e-6&&a.x<b.x+b.w&&b.x<a.x+a.w){before[i].push(j);deg[j]++}}
+  const q=[];deg.forEach((d,i)=>d||q.push(i));
+  while(q.length){const i=q.shift();out.push(rs[i]);for(const j of before[i])if(!--deg[j])q.push(j)}
+  if(out.length<n)return rs.slice().sort((a,b)=>(a.x+a.y)-(b.x+b.y));
+  return out;
+}
+function draw3D(){
+  const s=$('svg3d');
+  if(!s3.ok){s.innerHTML='';s.setAttribute('viewBox','0 0 360 120');$('p3Txt').textContent='—';return}
+  const {PL,PW,pH,H,layers,A,B}=s3;
+  if(layers*A.length>4000){s.setAttribute('viewBox','0 0 360 120');s.innerHTML=`<text x="180" y="64" text-anchor="middle" font-size="13" fill="${css('--ink3')}">箱數超過 4,000，省略 3D 圖以免當機</text>`;$('p3Txt').textContent=`${layers} 層`;return}
+  const show=Math.min(layers,+$('p3Lay').value||layers);
+  $('p3Txt').textContent=`${show} / ${layers} 層`;
+  /* 任意角度＝先轉 n 個 90°，再轉剩下的 0–90°，這樣前後遮擋順序固定 */
+  const q=Math.floor(yaw/90),n=((-q)%4+4)%4,a=(yaw-q*90)*Math.PI/180,p=pitch*Math.PI/180;
+  const ca=Math.cos(a),sa=Math.sin(a),sp=Math.sin(p),cp=Math.cos(p);
+  const gap=boom?Math.max(H*.45,6):0,full=pH+layers*(H+gap),mid=full/2;
+  const pl=rotR([{x:0,y:0,w:PL,h:PW}],PL,PW,n).rs[0],cx=pl.w/2,cy=pl.h/2;
+  const P=(x,y,z)=>{x-=cx;y-=cy;return[x*ca-y*sa,(x*sa+y*ca)*sp-(z-mid)*cp]};
+  const pts=v=>v.map(t=>P(...t).map(k=>k.toFixed(1)).join(',')).join(' ');
+  const poly=(v,f,sw)=>`<polygon points="${pts(v)}" fill="${f}" stroke="#7A4E25" stroke-width="${sw}" stroke-linejoin="round"/>`;
+  const box=(x,y,z,w,h,d,top,fr,sd,sw=.8)=>
+    poly([[x+w,y,z],[x+w,y+h,z],[x+w,y+h,z+d],[x+w,y,z+d]],sd,sw)+
+    poly([[x,y+h,z],[x+w,y+h,z],[x+w,y+h,z+d],[x,y+h,z+d]],fr,sw)+
+    poly([[x,y,z+d],[x+w,y,z+d],[x+w,y+h,z+d],[x,y+h,z+d]],top,sw);
+  const small=Math.min(A[0].w,A[0].h,H)<Math.hypot(PL,PW)/28; /* 箱子太小時省略膠帶與箭頭 */
+  let o='';const bl=pH*0.6;
+  for(const f of [0,.45,.9])for(const g of [0,.45,.9])o+=box(pl.w*f,pl.h*g,0,pl.w*.1,pl.h*.1,bl,'#A87644','#8A5A2B','#6B4423',.6);
+  o+=box(0,0,bl,pl.w,pl.h,pH-bl,'#CFA06A','#B98A55','#9E7040');
+  if(s3.n!==n){
+    const open=rs=>{const far=(a,x,w,y,h)=>{let c=0;for(const b of rs)if(b!==a&&Math.abs(b[x]-a[x]-a[w])<.5)c+=Math.max(0,Math.min(a[y]+a[h],b[y]+b[h])-Math.max(a[y],b[y]));return c<a[h]-.5};
+      return rs.map(a=>({...a,fx:far(a,'x','w','y','h'),fy:far(a,'y','h','x','w')}))};
+    s3.n=n;s3.oA=open(order(rotR(A,PL,PW,n).rs));s3.oB=open(order(rotR(B,PL,PW,n).rs))}
+  for(let k=0;k<show;k++){
+    const z=pH+k*H+(k+1)*gap;
+    for(const r of k%2?s3.oB:s3.oA){
+      if(!boom&&!s3.inter&&k<show-1&&!r.fx&&!r.fy)continue; /* 完全被擋住的箱子不畫 */
+      const [t,f,sd]=r.r?['#A9CDF9','#6AA8F5','#4A88D6']:['#F8C88C','#F2A54E','#D9862E'];
+      o+=box(r.x+.4,r.y+.4,z,r.w-.8,r.h-.8,H,t,f,sd);
+      const ax0=axOf(s3.ax,r.r),ax=axOf(ax0,n%2),hi=ax0.indexOf('H');
+      let hs=1;if(hi<2){let v=hi?[0,1]:[1,0];for(let i=0;i<n;i++)v=[v[1],-v[0]];hs=v[0]+v[1]}
+      const D=[r.w-.8,r.h-.8,H],M=f=>P(r.x+.4+f[0],r.y+.4+f[1],z+f[2]);
+      if(small)continue;
+      if(r.fx)o+=faceMark(ax,hs,0,D,M);if(r.fy)o+=faceMark(ax,hs,1,D,M);
+      if(k===show-1||boom||s3.inter)o+=faceMark(ax,hs,2,D,M);
+    }
+  }
+  const all=A.concat(B),ex=Math.max(0,...all.map(r=>Math.max(-r.x,-r.y,r.x+r.w-PL,r.y+r.h-PW)));
+  const R=Math.hypot(PL+2*ex,PW+2*ex)/2,hw=R*1.6,hh=Math.hypot(R,mid)*1.02;
+  const lx=P(0,pl.h,0)[0]-ex*1.5-6,lb=P(0,pl.h,0)[1],lt=lb-(pH+show*H+show*gap)*cp;
+  o+=`<line x1="${lx}" x2="${lx}" y1="${lb}" y2="${lt}" stroke="${css('--ink2')}" stroke-width="1.2"/><text x="${lx-4}" y="${(lb+lt)/2}" text-anchor="end" font-size="${(R/9).toFixed(1)}" fill="${css('--ink2')}">${(pH+show*H).toFixed(0)} cm</text>`;
+  s.setAttribute('viewBox',[-hw/zoom,-hh/zoom,2*hw/zoom,2*hh/zoom].map(v=>v.toFixed(1)).join(' '));
+  s.innerHTML=o;
+}
+let raf=0;const redraw=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw3D()})};
+$('rot3').onclick=()=>{yaw+=90;draw3D()};
+$('exp3').onclick=()=>{boom=!boom;$('exp3').setAttribute('aria-pressed',boom);draw3D()};
+$('zin3').onclick=()=>{zoom=Math.min(4,zoom*1.25);draw3D()};
+$('zout3').onclick=()=>{zoom=Math.max(.6,zoom/1.25);draw3D()};
+$('rst3').onclick=()=>{yaw=45;pitch=35;zoom=1;boom=false;$('exp3').setAttribute('aria-pressed',false);draw3D()};
+{const v=$('svg3d');let d=null;
+ v.addEventListener('pointerdown',e=>{if(e.button)return;d=[e.clientX,e.clientY];v.setPointerCapture(e.pointerId);v.classList.add('drag')});
+ v.addEventListener('pointermove',e=>{if(!d)return;yaw-=(e.clientX-d[0])*.5;if(e.pointerType==='mouse')pitch=Math.min(80,Math.max(8,pitch+(e.clientY-d[1])*.4));d=[e.clientX,e.clientY];redraw()});
+ for(const t of ['pointerup','pointercancel'])v.addEventListener(t,()=>{d=null;v.classList.remove('drag')})}
+$('p3Lay').addEventListener('input',e=>{e.stopPropagation();draw3D()});
+
+/* 列印報告 */
+function report(){
+  const t=i=>$(i).textContent,v=i=>$(i).value||'—',row=(a,b,c='')=>`<div class="${c}"><span>${a}</span><b>${esc(b)}</b></div>`;
+  const hit=document.querySelector('.spec.on'),nm=$('pbName').value.trim()||(hit?specs[+hit.dataset.i].n:'');
+  const on=i=>$(i).querySelector('.on').textContent;
+  $('rpt').innerHTML=`<h1>棧板裝載報告${nm?'：'+esc(nm):''}</h1><p>列印日期：${new Date().toLocaleDateString('zh-TW')}</p>
+  <h2>條件</h2><div class="g">${row('紙箱外尺寸（長×寬×高）',`${v('pbL')} × ${v('pbW')} × ${v('pbH')} cm`)}${row('單箱重',v('pbKg')+' kg')}${row('放置方式',ONAME[ori])}${row(pMode==='col'?'排列規則':'交錯耐壓折減',pMode==='col'?on('pRule'):v('pDrop')+' %')}${row('棧板（長×寬×高）',`${v('pL')} × ${v('pW')} × ${v('pH')} cm`)}${row('堆疊方式',MODES[pMode].n+'（'+MODES[pMode].s+'）')}${row('限高（含棧板）',v('pMaxH')+' cm')}${row('限重（貨物）',v('pMaxKg')+' kg')}${row('允許外凸（每邊）',v('pOver')+' cm')}${row('出貨箱數',v('pbQty')+' 箱')}</div>
+  <h2>結果</h2><div class="g">${row('每層箱數',t('pPer')+' 箱','r')}${row('層數',t('pLay')+' 層','r')}${row('每板合計',t('pTot')+' 箱','r')}${row('約需板數',t('sNeed'),'r')}${row('每板貨重',t('pKg')+' kg')}${row('總堆高',t('pHt')+' cm')}${row('面積利用率',t('pUse')+' %')}</div>
+  <p style="margin-top:8px">${esc(t('pMsg'))}</p><p>${esc(t('pNeed'))} 本報告為理想化估算，實際堆疊請以實測為準。</p>`;
+}
+let oldTheme;
+addEventListener('beforeprint',()=>{printing=true;fitPage();$('pMsg').style.fontSize='';oldTheme=root.dataset.theme;root.dataset.theme='light';pallet();report()});
+addEventListener('afterprint',()=>{printing=false;fitPage();if(oldTheme)root.dataset.theme=oldTheme;else delete root.dataset.theme;pallet()});
+$('pPrint').onclick=()=>window.print();
+$('pRule').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setRule(b.dataset.u);pallet()});
+function setRule(u){rule=u;$('pRule').querySelectorAll('button').forEach(x=>{const t=x.dataset.u===u;x.classList.toggle('on',t);x.setAttribute('aria-pressed',t)})}
+
+/* saved box specs */
+const SK='carton-box-specs';
+const loadSpecs=()=>{try{const a=JSON.parse(localStorage.getItem(SK));return Array.isArray(a)?a.filter(x=>x&&x.L>0&&x.W>0&&x.H>0&&x.n):[]}catch(e){return []}};
+const saveSpecs=a=>{try{localStorage.setItem(SK,JSON.stringify(a));return true}catch(e){return false}};
+let specs=loadSpecs();
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function renderSpecs(){
+  $('pbSaved').innerHTML=specs.length?'<em>已存規格</em>'+specs.map((x,i)=>`<span class="spec" data-i="${i}"><button class="ap" data-ap="${i}" aria-label="套用 ${esc(x.n)}">${esc(x.n)}<small>${x.L}×${x.W}×${x.H}${x.o&&x.o!=='U'?' 橫放':''}</small></button><button class="del" data-del="${i}" aria-label="刪除 ${esc(x.n)}">×</button></span>`).join(''):'';
+  pallet();
+}
+function markSpec(L,W,H,kg){document.querySelectorAll('.spec').forEach(e=>{const x=specs[+e.dataset.i];e.classList.toggle('on',!!x&&x.L===L&&x.W===W&&x.H===H&&x.kg===kg&&(x.o||'U')===ori)})}
+const hint=t=>{$('pbHint').textContent=t;clearTimeout(hint.t);hint.t=setTimeout(()=>$('pbHint').textContent='',3500)};
+$('pbSave').onclick=()=>{
+  const L=num('pbL'),W=num('pbW'),H=num('pbH'),kg=num('pbKg')||0;
+  if(!(L>0&&W>0&&H>0)){hint('請先輸入紙箱長、寬、高');return}
+  const n=$('pbName').value.trim()||`${L}×${W}×${H}${ori==='U'?'':ori==='W'?' 橫放寬':' 橫放長'}`;
+  const i=specs.findIndex(x=>x.n===n),item={n,L,W,H,kg,o:ori};
+  if(i>=0)specs[i]=item;else specs.push(item);
+  const old=specs.length>20?specs.shift():null;
+  hint(saveSpecs(specs)?(i>=0?`已更新「${n}」`:`已儲存「${n}」`):'已加入清單，但這個瀏覽器無法長期保存，重新整理後會消失');
+  if(old)hint(`已儲存「${n}」；最多 20 筆，最舊的「${old.n}」已移除`);
+  $('pbName').value='';renderSpecs()};
+$('pbSaved').addEventListener('click',e=>{
+  const a=e.target.closest('[data-ap]'),d=e.target.closest('[data-del]');
+  if(a){const x=specs[+a.dataset.ap];$('pbL').value=x.L;$('pbW').value=x.W;$('pbH').value=x.H;$('pbKg').value=x.kg||'';setOri(ONAME[x.o]?x.o:'U');hint(`已套用「${x.n}」`);pallet()}
+  if(d){const x=specs.splice(+d.dataset.del,1)[0];saveSpecs(specs);hint(`已刪除「${x.n}」`);renderSpecs()}});
+
+/* events */
+/* 自動縮字：文字比框寬時縮小到剛好（不同電腦的字型寬度不同） */
+const cvs=document.createElement('canvas').getContext('2d'),px=v=>parseFloat(v)||0;
+function fitText(){
+  const MIN=8,q=x=>document.querySelectorAll(x),vis=e=>e.getClientRects().length;
+  const inner=e=>{const c=getComputedStyle(e);return e.offsetWidth-px(c.borderLeftWidth)-px(c.borderRightWidth)-px(c.paddingLeft)-px(c.paddingRight)};
+  const wide=(a,b)=>{const r=document.createRange();r.setStartBefore(a);r.setEndAfter(b||a);return r.getBoundingClientRect().width};
+  const shrink=(e,box,get)=>{e.style.fontSize='';if(!vis(e))return;
+    const k=box.getBoundingClientRect().width/box.offsetWidth||1;
+    for(let i=0;i<4;i++){const need=get()/k,av=inner(box)-(+e.dataset.gap||0);if(need<=av+.3)return;
+      const f=px(getComputedStyle(e).fontSize),n=Math.max(MIN,Math.floor(f*av/need*20)/20-.1);e.style.fontSize=n+'px';if(n===MIN)return}};
+  q('.pg .chip .t,.pg .chip small').forEach(e=>shrink(e,e.parentNode,()=>wide(e)));
+  q('.pk div').forEach(d=>{const b=d.querySelector('b'),i=d.querySelector('i'),t=d.querySelector('small');shrink(t,d,()=>wide(t.firstChild));shrink(b,d,()=>getComputedStyle(b).display==='inline'?wide(b,i):wide(b.firstChild))});
+  q('.segc.g4 button').forEach(b=>{const g=b.querySelector('svg').getBoundingClientRect().width/(b.getBoundingClientRect().width/b.offsetWidth||1)+px(getComputedStyle(b).columnGap);
+    for(const e of b.querySelectorAll('.nm,small')){e.dataset.gap=g;shrink(e,b,()=>wide(e.firstChild))}});
+  q('.segc.ori small').forEach(e=>shrink(e,e.closest('button'),()=>wide(e.firstChild)));
+  q('#pRule button,.act,.cmp button').forEach(e=>shrink(e,e,()=>wide(e.firstChild,e.lastChild)));
+  q('.iw input[type=number],.sel-in').forEach(e=>{e.style.fontSize='';if(!vis(e))return;const c=getComputedStyle(e);cvs.font=c.font;
+    const w=cvs.measureText(e.tagName==='SELECT'?e.selectedOptions[0].textContent:e.value).width,a=inner(e)-2;if(w>a)e.style.fontSize=Math.max(MIN,px(c.fontSize)*a/w)+'px'});
+  /* 提醒文字：一頁式時縮到不用捲動 */
+  const m=$('pMsg');m.style.fontSize='';
+  if(document.documentElement.classList.contains('one'))for(let f=12;f>9&&m.scrollHeight>m.clientHeight+1;f-=.5)m.style.fontSize=f+'px';
+}
+let ft=0;const fitSoon=()=>{cancelAnimationFrame(ft);ft=requestAnimationFrame(fitText)};
+addEventListener('resize',fitSoon);document.fonts?.ready.then(fitSoon);document.fonts?.addEventListener?.('loadingdone',fitSoon);
+$('adv').addEventListener('toggle',fitSoon);$('pCus').addEventListener('click',fitSoon);
+/* 電腦一頁式：四欄並排，依視窗大小縮放到剛好填滿，不用捲動 */
+let printing=false;
+function fitPage(){
+  const R=document.documentElement,w=innerWidth,h=innerHeight,z=Math.min(1.9,w/1240,h/624),on=!printing&&w>h*1.15&&z>=.74;
+  R.classList.toggle('one',on);
+  if(on){R.style.setProperty('--z',z);R.style.setProperty('--w',w/z+'px');R.style.setProperty('--h',h/z+'px')}
+}
+fitPage();addEventListener('resize',fitPage);
+document.addEventListener('click',e=>{if(document.documentElement.classList.contains('one')&&$('adv').open&&!e.target.closest('#adv'))$('adv').open=false});
+{const c=document.querySelector('.cC'),fit=()=>c.style.setProperty('--ct',Math.min(74,innerHeight-c.offsetHeight-12)+'px');
+ new ResizeObserver(fit).observe(c);addEventListener('resize',fit)}
+$('pCus').onclick=()=>{cusOpen=!cusOpen;check();if(!$('pCusBox').hidden){$('pL').focus();$('pL').select()}};
+$('refBtn').onclick=()=>$('refD').showModal();
+$('refX').onclick=()=>$('refD').close();
+$('refD').addEventListener('click',e=>{if(e.target===$('refD'))$('refD').close()}); /* 點視窗外關閉 */
+/* --- 好填的輸入方式 --- */
+/* 自動記住上次填的內容（只存在這台電腦的瀏覽器） */
+const FK='pallet-form-v1',FI=[...REQ,...OPT,'flute','grade'];
+const state=()=>({v:Object.fromEntries(FI.map(i=>[i,$(i).value])),m:pMode,o:ori,u:rule});
+function load(d){
+  if(!d||typeof d!=='object'||!d.v)return;
+  for(const i of FI)if(typeof d.v[i]==='string'&&(!isNaN(d.v[i])))$(i).value=d.v[i];
+  for(const i of ['flute','grade'])if($(i).selectedIndex<0)$(i).value='2';
+  if(MODES[d.m])setMode(d.m);setOri(ONAME[d.o]?d.o:'U');setRule(d.u==='same'?'same':'mix')}
+const DEF=state();let ready=false,undo=null,ut=0;
+function keep(){if(ready)try{localStorage.setItem(FK,JSON.stringify(state()))}catch(e){}}
+$('fReset').onclick=()=>{const b=$('fReset');clearTimeout(ut);
+  if(undo){load(undo);undo=null;b.textContent='↺ 恢復預設'}
+  else{undo=state();load(DEF);cusOpen=false;b.textContent='↶ 復原剛才的內容';ut=setTimeout(()=>{undo=null;b.textContent='↺ 恢復預設'},8000)}
+  pallet()};
+const BOXD=['pbL','pbW','pbH'],PALD=['pL','pW'];
+function next(el){const a=[...document.querySelectorAll('#fA input,#fB input')].filter(e=>e.type==='number'&&!e.disabled&&e.offsetParent&&!e.closest('details:not([open])'));
+  const n=a[a.indexOf(el)+1];if(n){n.focus();n.select()}else el.blur()}
+let fresh=null;
+for(const id of ['fA','fB']){
+  $(id).addEventListener('focusin',e=>{fresh=e.target});
+  /* 滑鼠或手指點進欄位時全選；要立即執行，延後會蓋掉快速輸入的數字 */
+  $(id).addEventListener('click',e=>{const t=e.target;if(t.type==='number'&&fresh===t)t.select();fresh=null});
+  $(id).addEventListener('keydown',()=>{fresh=null},true);
+  $(id).addEventListener('focusout',()=>setTimeout(check));
+  $(id).addEventListener('keydown',e=>{const t=e.target;if(e.isComposing)return;
+    if(e.key==='Enter'&&t.id==='pbName'){e.preventDefault();$('pbSave').click();return}
+    if(t.type!=='number')return;
+    if(e.key==='Enter'){e.preventDefault();next(t)}
+    else if(!e.ctrlKey&&!e.metaKey&&/^[xX*×＊ ]$/.test(e.key)&&[...BOXD,...PALD].includes(t.id)){e.preventDefault();if(t.value)next(t)}});
+  $(id).addEventListener('paste',e=>{const t=e.target,g=BOXD.includes(t.id)?BOXD:PALD.includes(t.id)?PALD:null;if(t.type!=='number')return;
+    let x=e.clipboardData.getData('text').normalize('NFKC').toLowerCase().replace(/(\d),(?=\d{3}(\D|$))/g,'$1');
+    const kg=x.match(/(\d+(?:\.\d+)?)\s*(?:kg|公斤)/);if(kg&&g)x=x.replace(kg[0],' ');
+    const n=x.match(/\d+(?:\.\d+)?/g);if(!n)return;e.preventDefault();
+    const k=/mm|公釐|毫米/.test(x)?.1:/吋|inch|"|\bin\b/.test(x)?2.54:1,f=v=>String(+(v*k).toFixed(2));
+    if(!g)t.value=n[0];
+    else{const s=n.length>1?0:g.indexOf(t.id);n.slice(0,g.length-s).forEach((v,i)=>$(g[s+i]).value=f(v));if(kg&&g===BOXD)$('pbKg').value=kg[1]}
+    pallet()});
+}
+document.addEventListener('click',e=>{const m=e.target.closest('[data-mm]');
+  if(m){for(const i of m.dataset.mm.split(','))if($(i).value)$(i).value=+(parseFloat($(i).value)/10).toFixed(2);pallet()}});
+/* 滑鼠滾輪捲頁時，避免誤改輸入中的數字 */
+document.addEventListener('wheel',()=>{const a=document.activeElement;if(a&&a.type==='number')a.blur()},{passive:true});
+$('pOri').addEventListener('click',e=>{const b=e.target.closest('button');if(b){setOri(b.dataset.o);pallet()}});
+$('flute').addEventListener('change',()=>{const t=FLUTES[+$('flute').value][1];if(t)$('thick').value=t;else $('thick').focus();pallet()});
+$('grade').addEventListener('change',pallet);
+document.addEventListener('click',e=>{const c=e.target.closest('[data-p]');if(!c)return;
+  const [a,b]=c.dataset.p.split(',');$('pL').value=a;$('pW').value=b;cusOpen=false;pallet()});
+document.addEventListener('input',e=>{if(!e.target.matches('input'))return;
+  if(undo){clearTimeout(ut);undo=null;$('fReset').textContent='↺ 恢復預設'}
+  if(e.target.id==='thick')$('flute').value=5;pallet()});
+$('sum').onclick=()=>$('pk').scrollIntoView({behavior:'smooth',block:'start'});
+
+/* theme */
+const root=document.documentElement;
+try{const s=localStorage.getItem('carton-theme');if(s)root.dataset.theme=s}catch(e){}
+$('themeBtn').onclick=()=>{
+  const cur=root.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+  root.dataset.theme=cur==='dark'?'light':'dark';
+  try{localStorage.setItem('carton-theme',root.dataset.theme)}catch(e){}
+  pallet()};
+
+try{load(JSON.parse(localStorage.getItem(FK)))}catch(e){}
+ready=true;renderSpecs();fitText();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
