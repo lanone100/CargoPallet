@@ -204,8 +204,9 @@ tr:last-child td{border:0}
 </style>
 <section class="view on pl" id="pallet">
   <div class="card glass cA" id="fA">
-    <div class="hd"><div class="ic g-orange no">1</div><h2>紙箱</h2><button class="lk" id="fReset">↺ 恢復預設</button></div>
+    <div class="hd"><div class="ic g-orange no">1</div><h2 class="vh">貨物</h2><div class="segc prod" id="pProd" role="group" aria-label="貨物類型"><button class="on" data-k="box">紙箱</button><button data-k="roll">膠片捲</button></div><button class="lk" id="fReset" title="恢復預設值">↺ 重設</button></div>
     <div class="chips" id="pbSaved"></div>
+<div class="pbox">
     <div class="row3">
       <div class="f"><label for="pbL">長</label><div class="iw"><input type="number" id="pbL" inputmode="decimal" enterkeyhint="next" min="0" value="40"><span>cm</span></div></div>
       <div class="f"><label for="pbW">寬</label><div class="iw"><input type="number" id="pbW" inputmode="decimal" enterkeyhint="next" min="0" value="30"><span>cm</span></div></div>
@@ -221,6 +222,24 @@ tr:last-child td{border:0}
     <div class="f orb" style="margin-top:12px"><label>紙箱放置方式</label>
       <div class="segc ori" id="pOri"><button class="on" data-o="U"></button><button data-o="W"></button><button data-o="L"></button></div></div>
     <p class="note" id="pOriTxt"></p>
+</div>
+<div class="proll">
+    <div class="row3">
+      <div class="f"><label for="rD">外徑</label><div class="iw"><input type="number" id="rD" inputmode="decimal" enterkeyhint="next" min="0" value="600"><span>mm</span></div></div>
+      <div class="f"><label for="rW">幅寬</label><div class="iw"><input type="number" id="rW" inputmode="decimal" enterkeyhint="next" min="0" value="500"><span>mm</span></div></div>
+      <div class="f"><label for="rKg">每捲重</label><div class="iw"><input type="number" id="rKg" inputmode="decimal" enterkeyhint="next" min="0" value="180"><span>kg</span></div></div>
+    </div>
+    <p class="note tipk">可打 <kbd>600*500*180</kbd> 或整串貼上</p>
+    <div class="mm" id="mmRoll" hidden><span>數字偏小，單位是 cm 嗎？</span><button class="chip" id="rToMm">換算成 mm</button></div>
+    <div class="row2" style="margin-top:10px">
+      <div class="f"><label for="rQty">出貨捲數</label><div class="iw"><input type="number" id="rQty" inputmode="numeric" enterkeyhint="next" min="0" value="100"><span>捲</span></div></div>
+      <div class="f"><label for="rPal">棧板自重<small>可不填</small></label><div class="iw"><input type="number" id="rPal" inputmode="decimal" enterkeyhint="next" min="0" value=""><span>kg</span></div></div>
+    </div>
+    <div class="bx"><div class="bxh"><span>膠片捲</span><small>依尺寸比例</small></div><svg id="svgRoll" viewBox="0 0 360 200" role="img" aria-label="膠片捲示意圖，標示外徑與幅寬"></svg></div>
+    <div class="f orb" style="margin-top:12px"><label>膠捲放置方式</label>
+      <div class="segc ori" id="pRo"><button class="on" data-o="U"></button><button data-o="L"></button></div></div>
+    <p class="note" id="rTxt"></p>
+</div>
     <div class="sv"><label for="pbName">存起來，下次一鍵帶入</label>
       <div class="svr"><input type="text" class="tx" id="pbName" placeholder="例：A產品" maxlength="20" enterkeyhint="done"><button class="act pri" id="pbSave">＋ 儲存</button></div>
       <p class="note" id="pbHint" role="status"></p></div>
@@ -242,6 +261,7 @@ tr:last-child td{border:0}
     </div>
     <div class="sep"></div>
     <div class="hd"><div class="ic g-purple no">3</div><h2>堆疊方式</h2></div>
+<div class="pbox">
     <div class="f" ><div class="segc g4" id="pMode"></div></div>
     <div class="mi" id="pInfo"></div>
     <details class="adv" id="adv"><summary><b>進階設定</b><small id="advTxt"></small></summary>
@@ -259,6 +279,16 @@ tr:last-child td{border:0}
     <p class="note">楞型與紙質只用來提醒底層紙箱會不會被壓壞，不影響箱數。</p>
     </div>
     </details>
+</div>
+<div class="proll">
+    <div class="f" id="rArrBox"><label>每層排列</label><div class="segc" id="pRl"><button class="on" data-a="auto">自動最多</button><button data-a="grid">整齊</button><button data-a="stag">交錯</button></div></div>
+    <div class="f" id="rStkBox" hidden><label>橫放堆疊</label><div class="segc ori st3" id="rSt"><button data-s="one"><svg viewBox="0 0 40 30" aria-hidden="true"><circle cx="8" cy="20" r="5.6" fill="#E3F3FB" stroke="#2F7296"/><circle cx="8" cy="20" r="1.4" fill="#4A3826"/><circle cx="20" cy="20" r="5.6" fill="#E3F3FB" stroke="#2F7296"/><circle cx="20" cy="20" r="1.4" fill="#4A3826"/><circle cx="32" cy="20" r="5.6" fill="#E3F3FB" stroke="#2F7296"/><circle cx="32" cy="20" r="1.4" fill="#4A3826"/><rect x="2" y="26" width="36" height="3" fill="#B98A55"/></svg><span>單層<small>平放</small></span></button><button class="on" data-s="pyr"><svg viewBox="0 0 40 30" aria-hidden="true"><circle cx="8" cy="20" r="5.6" fill="#E3F3FB" stroke="#2F7296"/><circle cx="8" cy="20" r="1.4" fill="#4A3826"/><circle cx="20" cy="20" r="5.6" fill="#E3F3FB" stroke="#2F7296"/><circle cx="20" cy="20" r="1.4" fill="#4A3826"/><circle cx="32" cy="20" r="5.6" fill="#E3F3FB" stroke="#2F7296"/><circle cx="32" cy="20" r="1.4" fill="#4A3826"/><circle cx="14" cy="9.7" r="5.6" fill="#E3F3FB" stroke="#2F7296"/><circle cx="14" cy="9.7" r="1.4" fill="#4A3826"/><circle cx="26" cy="9.7" r="5.6" fill="#E3F3FB" stroke="#2F7296"/><circle cx="26" cy="9.7" r="1.4" fill="#4A3826"/><rect x="2" y="26" width="36" height="3" fill="#B98A55"/></svg><span>品字<small>落在凹槽</small></span></button><button data-s="flat"><svg viewBox="0 0 40 30" aria-hidden="true"><rect x="2" y="12.3" width="36" height="2" fill="#D9BC91" stroke="#8A5A2B" stroke-width=".4"/><circle cx="8" cy="20" r="5.6" fill="#E3F3FB" stroke="#2F7296"/><circle cx="8" cy="20" r="1.4" fill="#4A3826"/><circle cx="20" cy="20" r="5.6" fill="#E3F3FB" stroke="#2F7296"/><circle cx="20" cy="20" r="1.4" fill="#4A3826"/><circle cx="32" cy="20" r="5.6" fill="#E3F3FB" stroke="#2F7296"/><circle cx="32" cy="20" r="1.4" fill="#4A3826"/><circle cx="8" cy="6.6" r="5.6" fill="#E3F3FB" stroke="#2F7296"/><circle cx="8" cy="6.6" r="1.4" fill="#4A3826"/><circle cx="20" cy="6.6" r="5.6" fill="#E3F3FB" stroke="#2F7296"/><circle cx="20" cy="6.6" r="1.4" fill="#4A3826"/><circle cx="32" cy="6.6" r="5.6" fill="#E3F3FB" stroke="#2F7296"/><circle cx="32" cy="6.6" r="1.4" fill="#4A3826"/><rect x="2" y="26" width="36" height="3" fill="#B98A55"/></svg><span>分層<small>每層墊板</small></span></button></div></div>
+    <div class="row2 rx" style="margin-top:10px">
+      <div class="f"><label for="rMax">最多層數<small>可不填</small></label><div class="iw"><input type="number" id="rMax" inputmode="numeric" enterkeyhint="next" min="0" value=""><span>層</span></div></div>
+      <div class="f"><label for="rPad">層間墊板厚</label><div class="iw"><input type="number" id="rPad" inputmode="decimal" enterkeyhint="next" min="0" value="0" step="0.5"><span>cm</span></div></div>
+    </div>
+    <div class="mi" id="rInfo"></div>
+</div>
   </div>
   <div class="cC">
   <div class="card glass" id="pres">
@@ -287,8 +317,8 @@ tr:last-child td{border:0}
       <div><h3 id="pT1">每層俯視</h3><svg id="svgL1" viewBox="0 0 200 200" role="img" aria-label="第一層排列俯視圖"></svg></div>
       <div><h3 id="pT2">側視</h3><svg id="svgL2" viewBox="0 0 200 200" role="img" aria-label="第二層排列或側視圖"></svg></div>
     </div>
-    <div class="sd" style="margin-top:12px"><h3 class="h3s">側視（正面）</h3><svg id="svgSide" viewBox="0 0 360 220" role="img" aria-label="棧板側視堆疊圖"></svg></div>
-    <div class="leg"><span><i style="background:#F2A54E"></i>長邊朝棧板長方向</span><span><i style="background:#6AA8F5"></i>轉 90°</span><span><i style="background:#B98A55"></i>棧板</span><span><i style="background:#FFF6DF;border:1px solid #A9752F"></i>封箱膠帶</span><span><b>⇈</b> 箱子朝上方向</span></div>
+    <div class="sd" style="margin-top:12px"><h3 class="h3s" id="pT3">側視（正面）</h3><svg id="svgSide" viewBox="0 0 360 220" role="img" aria-label="棧板側視堆疊圖"></svg></div>
+    <div class="leg"><div class="pbox"><span><i style="background:#F2A54E"></i>長邊朝棧板長方向</span><span><i style="background:#6AA8F5"></i>轉 90°</span><span><i style="background:#B98A55"></i>棧板</span><span><i style="background:#FFF6DF;border:1px solid #A9752F"></i>封箱膠帶</span><span><b>⇈</b> 箱子朝上方向</span></div><div class="proll"><span><i style="background:#A9D6EC;border:1px solid #2F7296"></i>膜面</span><span><i style="background:#E3F3FB;border:1px solid #2F7296"></i>端面</span><span><i style="background:#4A3826;border:2px solid #C79A5E"></i>紙管</span><span><i style="background:#B98A55"></i>棧板</span></div></div>
   </div>
   </div>
 </section>
@@ -309,6 +339,13 @@ tr:last-child td{border:0}
       <p>層數係數：楞高 &lt; 4 mm ×1.0 ／ 4–9 mm ×1.8 ／ ≥ 9 mm ×2.5</p>
       <p>交錯耐壓折減預設 45%：美國紙箱協會（FBA）2021 年公布的研究，相對單箱的耐壓損失為對齊堆疊 12–20%、交錯堆疊 49–54%，換算交錯約比對齊低四成多。也有資料寫 20–30%，請依實測調整。</p>
       <p>底層上面可再疊層數 = BCT × (1 − 交錯耐壓折減) × <em>0.6</em> ÷ (單箱重 × 9.81)，無條件捨去</p></div>
+      <div class="fx"><h3>膠片捲（外徑、幅寬以 mm 輸入）</h3>
+      <p>每層高：立放＝幅寬；橫放分層＝外徑</p>
+      <p>橫放品字：上層落在下層兩捲的凹槽，每層少一捲；總高 = 外徑 + (層數 − 1) × 外徑 × <em>0.866</em></p>
+      <p>空間可放 = 各層捲數加總；立放與分層的層數 = (限高 − 棧板高 + 墊板厚) ÷ (每層高 + 墊板厚)，無條件捨去</p>
+      <p>限重可放 = 限重 ÷ 每捲重，無條件捨去</p>
+      <p>每板捲數 = <em>兩者取較小值</em>；總重 = 每板捲數 × 每捲重（＋棧板自重）</p>
+      <p>立放會比較整齊與交錯兩種排法，取較多的；最上層可以不放滿</p></div>
     </div>
 </dialog>
 <section id="rpt" aria-hidden="true"></section>
@@ -492,6 +529,14 @@ html.one{overflow:hidden}
 .one #refD{width:min(900px,calc(var(--w) - 40px));max-height:calc(var(--h) - 40px)}
 }
 @media screen and (prefers-color-scheme:dark){.one:not([data-theme=light]) .advb{background:#10294C}}
+
+/* 紙箱／膠片捲切換 */
+.pbox,.proll{display:contents}.isroll .pbox,#pallet:not(.isroll) .proll{display:none!important}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.prod{flex:1}.prod button{min-height:34px!important;padding:0 4px;white-space:nowrap}
+.segc.st3 svg{width:54px;height:40px}
+.cmp td{font-variant-numeric:tabular-nums}
+@media screen{.one .segc.st3 svg{width:46px;height:35px}.one .prod{padding:2px}.one .prod button{min-height:24px!important;font-size:13px}.one .rx{margin-top:7px!important}}
 </style>
 
 <script>
@@ -575,7 +620,7 @@ function maxLay(p,h,room,wt,maxKg){
   return{n,lim:n<byH?'限重':'限高'};
 }
 /* 填寫檢查：正在輸入的空格先不報錯，離開欄位才提醒 */
-const REQ=['pbL','pbW','pbH','pL','pW','pMaxH'],OPT=['pbKg','pbQty','pH','pMaxKg','pOver','pDrop','thick'];
+const REQ=['pbL','pbW','pbH','pL','pW','pMaxH','rD','rW'],OPT=['pbKg','pbQty','pH','pMaxKg','pOver','pDrop','thick','rKg','rQty','rPal','rMax','rPad'];
 let cusOpen=false; /* 自訂棧板尺寸：非常用尺寸時一定展開 */
 function check(){
   const v=i=>$(i).value.trim(),n=i=>parseFloat(v(i));
@@ -586,11 +631,14 @@ function check(){
   const std=[...document.querySelectorAll('.chip[data-p]')].some(c=>c.dataset.p===`${n('pL')},${n('pW')}`);
   if(!std)cusOpen=true;$('pCusBox').hidden=!cusOpen;$('pCus').setAttribute('aria-expanded',cusOpen);
   $('mmBox').hidden=!['pbL','pbW','pbH'].some(i=>n(i)>150);$('mmPal').hidden=!['pL','pW'].some(i=>n(i)>300);
+  $('mmRoll').hidden=!(n('rD')>0&&n('rD')<100&&n('rW')>0&&n('rW')<300);
   const o=i=>$(i).selectedOptions[0].textContent;
   $('advTxt').textContent=`${o('flute')}・${o('grade')}・外凸 ${v('pOver')||0} cm`+(pMode==='col'?(rule==='same'?'・全部同方向':''):`・折減 ${v('pDrop')||0}%`);
 }
 function pallet(){
   check();keep();if(ready)fitSoon();
+  if(prod==='roll'){rollCalc();return}
+  $('pT3').textContent='側視（正面）';
   const bL=num('pbL')||0,bW=num('pbW')||0,bH=num('pbH')||0,[L,W,H]=pose(ori,bL,bW,bH),wt=num('pbKg')||0,qty=Math.max(0,parseInt($('pbQty').value)||0);
   const M=MODES[pMode];
   $('pInfo').innerHTML=`<b>優點：</b>${M.g}<br><b>缺點：</b>${M.b}<br><b>適合：</b>${M.u}`;
@@ -608,7 +656,7 @@ function pallet(){
     $('pMsg').textContent=tiny?'紙箱尺寸太小（一層會超過 1,500 箱），請確認單位是 cm。':L>0&&W>0&&H>0&&PL>0&&PW>0?(maxH>0?'「限高」已包含棧板高，必須大於棧板高，請重新輸入。':'請輸入限高（含棧板）。'):'請輸入紙箱長、寬、高與棧板尺寸，數字要大於 0。';
     $('pMsg').className='warn bad';$('pNeed').textContent='';$('pPlt').textContent='—';$('pCmp').innerHTML='';
     ['svgL1','svgL2','svgSide'].forEach(i=>$(i).innerHTML='');s3={};draw3D();return}
-  document.querySelectorAll('.chip[data-p]').forEach(c=>{const [a,b]=c.dataset.p.split(',').map(Number);c.classList.toggle('on',a===PL&&b===PW||a===PW&&b===PL)});
+  markPal(PL,PW);
   const EL=PL+2*ov,EW=PW+2*ov,want=pattern(pMode,EL,EW,L,W),fall=!want&&pMode!=='col'?pattern('col',EL,EW,L,W):null;
   const p=want||fall||{A:bound([]),B:bound([])},inter=!!want&&pMode!=='col';
   const nA=p.A.rs.length,nB=p.B.rs.length;
@@ -732,7 +780,204 @@ function drawSide(PL,pH,H,layers,A,B,maxH){
 function setMode(m){pMode=m;$('pMode').querySelectorAll('button').forEach(b=>{const t=b.dataset.m===m;b.classList.toggle('on',t);b.setAttribute('aria-pressed',t)})}
 setMode('col');
 $('pMode').addEventListener('click',e=>{const b=e.target.closest('button');if(b){setMode(b.dataset.m);pallet()}});
-$('pCmp').addEventListener('click',e=>{const b=e.target.closest('button');if(b){setMode(b.dataset.cm);setOri(b.dataset.co);pallet()}});
+$('pCmp').addEventListener('click',e=>{const b=e.target.closest('button');if(b){if(b.dataset.cr){setRPos(b.dataset.cr);if(b.dataset.cs)setRStk(b.dataset.cs)}else{setMode(b.dataset.cm);setOri(b.dataset.co)}pallet()}});
+
+/* ===== 膠片捲：空間／重量試算（輸入 mm，計算用 cm） ===== */
+let prod='box',rPos='U',rArr='auto',rStk='pyr';
+const PNAME={U:'立放',L:'橫放'},ANAME={auto:'自動（裝最多）',grid:'整齊',stag:'交錯'};
+const SNAME={one:'單層平放',pyr:'品字堆疊',flat:'墊板分層'};
+const segOn=(id,k,v)=>$(id).querySelectorAll('button').forEach(b=>{const t=b.dataset[k]===v;b.classList.toggle('on',t);b.setAttribute('aria-pressed',t)});
+function setProd(p){prod=p==='roll'?'roll':'box';$('pallet').classList.toggle('isroll',prod==='roll');segOn('pProd','k',prod);
+  const u=prod==='roll'?'捲':'箱';for(const i of ['pTot','pPer'])$(i).nextElementSibling.textContent=u;
+  $('pKg').previousElementSibling.textContent='每板貨重';$('pbName').placeholder=prod==='roll'?'例：PET 12μ':'例：A產品'}
+function setRPos(p){rPos=p==='L'?'L':'U';segOn('pRo','o',rPos);$('rArrBox').hidden=rPos==='L';$('rStkBox').hidden=rPos!=='L';padShow()}
+function setRStk(k){rStk=SNAME[k]?k:'pyr';segOn('rSt','s',rStk);padShow()}
+/* 品字與單層不用墊板 */
+const padShow=()=>{$('rPad').closest('.f').hidden=rPos==='L'&&rStk!=='flat';$('rMax').closest('.f').hidden=rPos==='L'&&rStk==='one'};
+function setRArr(a){rArr=ANAME[a]?a:'auto';segOn('pRl','a',rArr)}
+const markPal=(PL,PW)=>document.querySelectorAll('.chip[data-p]').forEach(c=>{const [a,b]=c.dataset.p.split(',').map(Number);c.classList.toggle('on',a===PL&&b===PW||a===PW&&b===PL)});
+/* 圓形排列：整齊（方格）或交錯（前後排錯開半格，排距可縮小）；回傳外接方框 */
+function circles(PL,PW,D,how){
+  const e=1e-6,fl=v=>Math.floor(v+e),out=[];
+  const nx=fl(PL/D),ny=fl(PW/D);
+  if(nx>0&&ny>0)out.push({k:'整齊',rs:gridR((PL-nx*D)/2,(PW-ny*D)/2,nx,ny,D,D,0)});
+  const go=(A,B,swap)=>{
+    if(A<D-e||B<D-e)return;
+    for(let n=1;n<=fl(A/D);n++)for(const n2 of [n,n-1]){
+      if(!n2)continue;
+      const p=n2===n?(A-D)/(n-.5):(A-D)/(n-1);
+      if(n>1&&p<D-e||p<e)continue;
+      const v=Math.max(D/2,Math.sqrt(Math.max(0,D*D-p*p/4))),m=fl((B-D)/v)+1;
+      if(m<2)continue;
+      const y0=(B-D-(m-1)*v)/2,rs=[];
+      for(let j=0;j<m;j++)for(let i=0;i<(j%2?n2:n);i++){const x=(j%2?p/2:0)+i*p,y=y0+j*v;rs.push(swap?{x:y,y:x,w:D,h:D,r:0}:{x,y,w:D,h:D,r:0})}
+      out.push({k:'交錯',rs});
+    }};
+  go(PL,PW,false);go(PW,PL,true);
+  const c=how==='grid'?out.filter(o=>o.k==='整齊'):how==='stag'?out.filter(o=>o.k==='交錯'):out;
+  let b=null;for(const o of c)if(!b||o.rs.length>b.rs.length)b=o;
+  return b;
+}
+/* 橫放：a＝沿軸向幾列、m＝底層並排幾捲。品字＝上層落在下層兩捲的凹槽，每層少一捲，每疊一層只增高 外徑×√3/2 */
+function lying(PL,PW,D,W,stk,room,pad,maxL){
+  if(stk==='flat'&&!(pad>0))maxL=1; /* 沒有墊板就不能直接疊在圓面上 */
+  const fl=v=>Math.floor(v+1e-6),mk=r=>{
+    const [A,B]=r?[PW,PL]:[PL,PW],a=fl(A/W),m=fl(B/D),x0=(A-a*W)/2,row=(c,off)=>Array.from({length:a*c},(_,i)=>{const u=x0+Math.floor(i/c)*W,v=off+(i%c)*D;return r?{x:v,y:u,w:D,h:W,r:1}:{x:u,y:v,w:W,h:D,r:0}});
+    const out=[];if(!a||!m||D>room+1e-6)return{fulls:out,fit:a*m,byH:0};
+    const step=stk==='pyr'?D*Math.sqrt(3)/2:D+pad,byH=stk==='one'?1:stk==='pyr'?Math.min(m,fl((room-D)/step)+1):fl((room-D)/step)+1;
+    for(let k=0;k<Math.min(byH,maxL);k++){const c=stk==='pyr'?m-k:m;out.push({z:k*step,rs:row(c,(B-c*D)/2)})}
+    return{fulls:out,fit:a*m,byH}};
+  const sum=o=>o.fulls.reduce((t,l)=>t+l.rs.length,0),A=mk(0),B=mk(1);
+  return sum(B)>sum(A)||sum(A)===0&&B.fit>A.fit?B:A;
+}
+function rollPlan(pos,how,d,stk=rStk){
+  const {PL,PW,room,D,W,wt,maxKg,pad,maxL}=d,h=pos==='U'?W:D;let fulls=[],fit=0,byH=0,k='',fall=false;
+  if(pos==='U'){
+    let lay=circles(PL,PW,D,how);
+    if(!lay&&how==='stag'){lay=circles(PL,PW,D,'grid');fall=!!lay}
+    fit=lay?lay.rs.length:0;k=lay?lay.k:'';byH=Math.max(0,Math.floor((room+pad)/(h+pad)+1e-6));
+    if(lay)for(let i=0;i<Math.min(byH,maxL,2000);i++)fulls.push({z:i*(h+pad),rs:lay.rs});
+  }else{const l=lying(PL,PW,D,W,stk,room,pad,maxL);fulls=l.fulls;fit=l.fit;byH=l.byH;k=SNAME[stk]}
+  const space=fulls.reduce((t,l)=>t+l.rs.length,0),byKg=wt>0&&maxKg>0?Math.floor(maxKg/wt+1e-6):Infinity,n=Math.min(space,byKg);
+  /* 由下往上放；沒放滿的最上層取最靠近中心的位置 */
+  const c=r=>Math.hypot(r.x+r.w/2-PL/2,r.y+r.h/2-PW/2),lays=[];let left=n,top=0,cap=0;
+  for(const l of fulls){if(left<=0)break;cap=l.rs.length;top=Math.min(left,cap);lays.push({z:l.z,rs:top<cap?l.rs.slice().sort((a,b)=>c(a)-c(b)).slice(0,top):l.rs});left-=top}
+  return{k,fall,fit,h,byH,space,byKg,n,lays,used:lays.length,top,cap,lays0:fulls.length};
+}
+const RINFO={U:['占地小、端面平穩，好纏膜','下層端面要承重；幅寬太長時容易傾倒','幅寬較短、端面平整的膜捲'],
+  one:['最穩、膜面受壓最小','裝得最少','怕壓痕的膜、很重或單捲出貨'],
+  pyr:['上層落在凹槽，不用墊板，省高度','每往上一層少一捲；底層兩側要固定，膜面會受壓','外徑一致、可承受膜面受壓的膜捲'],
+  flat:['每層一樣多，膜捲之間不直接受壓','要用墊板或鞍座，會多占高度','有專用鞍座、端板的膜捲']};
+function rollCalc(){
+  const D=(num('rD')||0)/10,W=(num('rW')||0)/10,wt=num('rKg')||0,qty=Math.max(0,parseInt($('rQty').value)||0),own=Math.max(0,num('rPal')||0);
+  const PL=num('pL'),PW=num('pW'),pH=Math.max(0,num('pH')||0),maxH=num('pMaxH'),maxKg=num('pMaxKg')||0,pad=Math.max(0,num('rPad')||0);
+  const ml=parseInt($('rMax').value),maxL=ml>0?ml:Infinity,dim=D>0&&W>0,I=RINFO[rPos==='U'?'U':rStk];
+  $('rInfo').innerHTML=`<b>優點：</b>${I[0]}<br><b>缺點：</b>${I[1]}<br><b>適合：</b>${I[2]}`;
+  drawRoll(D,W);
+  document.querySelectorAll('.spec').forEach(e=>{const x=specs[+e.dataset.i];e.classList.toggle('on',!!x&&x.t==='r'&&x.D===num('rD')&&x.W===num('rW')&&x.kg===wt&&x.o===rPos&&(rPos==='U'||(x.s||'pyr')===rStk))});
+  const den=dim&&wt>0?wt*1000/(Math.PI/4*D*D*W):NaN;
+  $('rTxt').textContent=dim?(rPos==='U'?`立放：占地 Ø${+D.toFixed(1)} cm，每層高 ${+W.toFixed(1)} cm`:`橫放：占地 ${+W.toFixed(1)} × ${+D.toFixed(1)} cm，`+(rStk==='pyr'?`每疊一層加高 ${+(D*Math.sqrt(3)/2).toFixed(1)} cm`:`每層高 ${+D.toFixed(1)} cm`)):'';
+  $('pKg').previousElementSibling.textContent=own?'總重（含棧板）':'每板總重';
+  const none=m=>{['pPer','pLay','pTot','pKg','pHt','pUse','pPlt','sTot','sPer','sLay','sNeed','pPat'].forEach(i=>$(i).textContent='—');
+    $('pMsg').textContent=m;$('pMsg').className='warn bad';$('pNeed').textContent='';$('pCmp').innerHTML='';['svgL1','svgL2','svgSide'].forEach(i=>$(i).innerHTML='');s3={};draw3D()};
+  if(!dim||!(PL>0&&PW>0))return none('請輸入膠片外徑、幅寬與棧板尺寸，數字要大於 0。');
+  if(!(maxH>pH))return none(maxH>0?'「限高」已包含棧板高，必須大於棧板高，請重新輸入。':'請輸入限高（含棧板）。');
+  markPal(PL,PW);
+  if(PL*PW/(D*Math.min(D,W))>MAXPER)return none('膠片尺寸太小，請確認單位是 mm。');
+  const d={PL,PW,room:maxH-pH,D,W,wt,maxKg,pad,maxL},p=rollPlan(rPos,rArr,d),{n,h,used,top,lays,fit}=p,per=lays.length>1&&rPos==='L'&&rStk==='pyr'?lays.map(l=>l.rs.length).join('/'):String(lays.length?lays[0].rs.length:0),fmt=v=>v.toLocaleString('zh-TW');
+  const goods=n*wt,ht=pH+(used?lays[used-1].z+h:0);
+  $('pTot').textContent=fmt(n);$('pPer').textContent=per;$('pLay').textContent=used;$('pHt').textContent=ht.toFixed(1);
+  $('pKg').textContent=wt>0?fmt(Math.round((goods+(n?own:0))*10)/10):'—';
+  $('pUse').textContent=((lays[0]?.rs.length||0)*(rPos==='U'?Math.PI/4*D*D:D*W)/(PL*PW)*100).toFixed(1);
+  $('pPlt').textContent=n&&qty?fmt(Math.ceil(qty/n)):'—';
+  $('sTot').textContent=fmt(n)+' 捲';$('sPer').textContent=per+' 捲';$('sLay').textContent=used+' 層';$('sNeed').textContent=n&&qty?fmt(Math.ceil(qty/n))+' 板':'—';
+  $('pNeed').textContent=n&&qty?`出貨 ${fmt(qty)} 捲約需 ${fmt(Math.ceil(qty/n))} 板（最後一板 ${qty%n||n} 捲）。`:'';
+  $('pCmp').innerHTML='<table><thead><tr><th>每板捲數試算</th><th>空間<br>可放</th><th>限重<br>可放</th><th>每板<br>（點選）</th></tr></thead><tbody>'+[['U',''],['L','one'],['L','pyr'],['L','flat']].map(([o,k])=>{const q=rollPlan(o,rArr,d,k),nm=PNAME[o]+(k?' '+{one:'單層',pyr:'品字',flat:'分層'}[k]:'');
+    return `<tr><th>${nm}</th><td>${q.space}</td><td>${q.byKg===Infinity?'不限':q.byKg}</td><td><button data-cr="${o}" data-cs="${k}" class="${o===rPos&&(o==='U'||k===rStk)?'on':''}" aria-label="套用${nm}">${q.n}</button></td></tr>`}).join('')+'</tbody></table>';
+  let msg='',bad=false;
+  if(!fit){msg=`膠捲比棧板大，${PNAME[rPos]}放不下，請換放置方式或棧板尺寸。`;bad=true}
+  else if(!p.lays0){msg=`限高扣掉棧板高只剩 ${+(maxH-pH).toFixed(1)} cm，放不下一層（每層高 ${+h.toFixed(1)} cm）。`;bad=true}
+  else if(!n){msg=`限重 ${maxKg} kg 連一捲（${wt} kg）都放不下，請確認限重或每捲重。`;bad=true}
+  else{
+    const kg=p.byKg<p.space;
+    msg=kg?`由「限重」決定：空間可放 ${p.space} 捲，但限重只能放 ${p.byKg} 捲。`:`由「空間」決定：最多 ${p.space} 捲${p.byKg===Infinity?'':`，限重可到 ${p.byKg} 捲`}${maxL<p.byH?`（已設最多 ${maxL} 層）`:''}。`;
+    if(p.fall)msg+='這個尺寸排不出交錯，已改用整齊排列。';
+    if(top<p.cap)msg+=used>1?`最上層只放 ${top} 捲${rPos==='L'&&rStk==='pyr'?'':'，請置中擺放'}。`:`底層只放 ${top} 捲，請平均擺放。`;
+    if(!(wt>0)){msg+='還沒輸入每捲重，所以沒有檢查限重。';bad=true}
+    if(rPos==='L'){
+      if(rStk==='pyr'){msg+=p.byH===1?'底層只排得下一捲或高度不足，無法往上疊。':used>1?'上層落在下層凹槽，底層兩側一定要用木楔或擋板固定，以免散開。':'';if(used===1)msg+='請用木楔止滾。'}
+      else if(rStk==='flat'){if(!pad){msg+='目前只算一層：圓面不能直接往上疊，請填「層間墊板厚」才會計算多層。';bad=true}else msg+='每層請用鞍座或墊木止滾。'}
+      else msg+='請用鞍座或木楔止滾。'}
+    else if(used>1)msg+='下層端面會承重，請確認膜捲與紙管可承受。';
+    if(rPos==='U'&&W>2.5*D){msg+=`幅寬是外徑的 ${(W/D).toFixed(1)} 倍，立放容易傾倒。`;bad=true}
+  }
+  if(den>2.3||den<.3){msg+=`注意：換算密度約 ${den.toFixed(2)} g/cm³，不像一般薄膜，請確認外徑、幅寬或重量。`;bad=true}
+  $('pMsg').textContent=msg;$('pMsg').className='warn '+(bad?'bad':'ok');
+  $('pPat').textContent=fit?`${PNAME[rPos]} · ${p.k}`:'—';
+  $('pT1').textContent='底層（俯視）';$('pT2').textContent=used>1?(top<p.cap||rStk==='pyr'&&rPos==='L'?`最上層（${top} 捲）`:'最上層'):'最上層（同底層）';
+  rollTop('svgL1',PL,PW,lays[0]?.rs||[]);rollTop('svgL2',PL,PW,lays[used-1]?.rs||[]);
+  rollSide(PL,PW,pH,h,pad,lays,maxH,ht);
+  const r=$('p3Lay'),was=+r.value>=+r.max;r.max=Math.max(1,used);if(was||+r.value>used)r.value=Math.max(1,used);
+  s3={roll:true,ok:n>0,PL,PW,pH,h,pad:rPos==='L'&&rStk!=='flat'?0:pad,lays,D};draw3D();
+}
+const RC={body:'#A9D6EC',end:'#E3F3FB',line:'#2F7296',ring:'#7DB7D3',core:'#C79A5E',hole:'#4A3826'},coreR=D=>Math.min(4.6,D*.17);
+/* 一捲膠膜：ax＝軸向（0=x,1=y,2=立放），P＝投影函式，看得到的端面在軸的正方向 */
+function rollShape(P,ax,x,y,z,D,W,sw){
+  const N=30,R=D/2,o=ax===0?[x,y+R,z+R]:ax===1?[x+R,y,z+R]:[x+R,y+R,z],u=ax===0?1:0,v=ax===2?1:2;
+  const pt=(t,r,a)=>{const q=o.slice();q[ax]+=a;q[u]+=Math.cos(t)*r;q[v]+=Math.sin(t)*r;return P(...q)};
+  const ring=(r,a)=>Array.from({length:N},(_,i)=>pt(i/N*2*Math.PI,r,a)),S=q=>q.map(k=>k[0].toFixed(1)+','+k[1].toFixed(1)).join(' ');
+  const a=ring(R,0).concat(ring(R,W)).sort((p,q)=>p[0]-q[0]||p[1]-q[1]),X=(o,p,q)=>(p[0]-o[0])*(q[1]-o[1])-(p[1]-o[1])*(q[0]-o[0]);
+  const half=l=>{const h=[];for(const p of l){while(h.length>1&&X(h[h.length-2],h[h.length-1],p)<=0)h.pop();h.push(p)}h.pop();return h};
+  const hull=half(a).concat(half(a.slice().reverse())),c=coreR(D),pg=(q,f,s=RC.line,w=sw)=>`<polygon points="${S(q)}" fill="${f}" stroke="${s}" stroke-width="${w}" stroke-linejoin="round"/>`;
+  const t0=ax===2?1.75:.75,hi=[pt(t0,R,W*.03),pt(t0,R,W*.97),pt(t0+.3,R,W*.97),pt(t0+.3,R,W*.03)];
+  return pg(hull,RC.body)+`<polygon points="${S(hi)}" fill="#fff" opacity=".45"/>`+pg(ring(R,W),RC.end)+pg(ring(R*.78,W),'none',RC.ring,sw*.6)+pg(ring(R*.55,W),'none',RC.ring,sw*.6)+pg(ring(c,W),RC.core,RC.line,sw*.7)+pg(ring(c*.78,W),RC.hole,'none',0);
+}
+function drawRoll(D,W){
+  const ok=D>0&&W>0,s=$('svgRoll'),d=ok?D:60,w=ok?W:50,iso=(x,y,t)=>[(x-y)*.866,(x+y)*.5-t];
+  const icon=(p)=>{const L=p==='L',bx=L?[w,d,d]:[d,d,w],q=[];for(const i of [0,1])for(const j of [0,1])for(const k of [0,1])q.push(iso(bx[0]*i,bx[1]*j,bx[2]*k));
+    const xs=q.map(a=>a[0]),ys=q.map(a=>a[1]),mx=(Math.min(...xs)+Math.max(...xs))/2,my=(Math.min(...ys)+Math.max(...ys))/2,R=Math.max(Math.max(...xs)-mx,Math.max(...ys)-my)*1.04;
+    return `<svg viewBox="${[mx-R,my-R,2*R,2*R].map(v=>v.toFixed(1)).join(' ')}" aria-hidden="true">${rollShape(iso,L?0:2,0,0,0,d,w,R*.025)}</svg>`};
+  const cm=v=>ok?' '+Math.round(v*10):'';
+  for(const [p,t] of [['U','高＝幅寬'+cm(W)],['L','高＝外徑'+cm(D)]])$('pRo').querySelector(`[data-o=${p}]`).innerHTML=icon(p)+`<span>${PNAME[p]}<small>${t}</small></span>`;
+  if(!ok){s.setAttribute('viewBox','0 0 360 60');s.innerHTML=`<text x="180" y="35" text-anchor="middle" fill="${css('--ink3')}" font-size="14">請輸入外徑與幅寬</text>`;return}
+  const sc=Math.min(190/D,130/(W+D*.35)),P=(x,y,t)=>[180+(x-D/2)*sc,12+(D*.35+W)*sc-((D-y)*.35+t)*sc],b=12+(D*.35+W)*sc,O=css('--orange'),G=css('--green'),x0=180-D/2*sc,x1=180+D/2*sc,yt=b-(D*.175+W)*sc,yb=b-D*.175*sc;
+  s.setAttribute('viewBox',`0 0 360 ${Math.ceil(b+34)}`);
+  s.innerHTML=rollShape(P,2,0,0,0,D,W,1.3)+`<g stroke-width="2" stroke-linecap="round"><line x1="${x0}" x2="${x1}" y1="${b+9}" y2="${b+9}" stroke="${O}"/><line x1="${x0-11}" x2="${x0-11}" y1="${yt}" y2="${yb}" stroke="${G}"/></g><g font-size="14"><text x="180" y="${b+27}" text-anchor="middle" fill="${O}">外徑 ${+(D*10).toFixed(1)} mm</text><text x="${x0-18}" y="${(yt+yb)/2+5}" text-anchor="end" fill="${G}">幅寬 ${+(W*10).toFixed(1)}</text></g>`;
+}
+function rollTop(id,PL,PW,rs){
+  const s=$(id),m=12,sc=Math.min(176/PL,176/PW),X=x=>(m+x*sc).toFixed(1),Y=X;
+  let o=`<rect x="${m}" y="${m}" width="${PL*sc}" height="${PW*sc}" fill="#B98A55" rx="2"/>`;
+  for(let i=1;i<6;i++)o+=`<line x1="${m}" x2="${X(PL)}" y1="${Y(PW*i/6)}" y2="${Y(PW*i/6)}" stroke="#8A5A2B" stroke-width="1"/>`;
+  rs.forEach((r,i)=>{const cx=r.x+r.w/2,cy=r.y+r.h/2,fs=Math.min(11,Math.min(r.w,r.h)*sc/3);
+    if(rPos==='U'){const R=r.w/2*sc,c=coreR(r.w)*sc;o+=`<circle cx="${X(cx)}" cy="${Y(cy)}" r="${Math.max(.5,R-.6)}" fill="${RC.end}" stroke="${RC.line}"/><circle cx="${X(cx)}" cy="${Y(cy)}" r="${R*.6}" fill="none" stroke="${RC.ring}" stroke-width=".7"/><circle cx="${X(cx)}" cy="${Y(cy)}" r="${c}" fill="${RC.hole}" stroke="${RC.core}" stroke-width="1.5"/>`;
+      if(R>9)o+=`<text x="${X(cx)}" y="${(+Y(cy)-R*.62+fs*.2).toFixed(1)}" text-anchor="middle" font-size="${fs*.8}" fill="#1D4F6B">${i+1}</text>`}
+    else{o+=`<rect x="${+X(r.x)+.6}" y="${+Y(r.y)+.6}" width="${r.w*sc-1.2}" height="${r.h*sc-1.2}" rx="2" fill="${RC.body}" stroke="${RC.line}"/>`;
+      o+=r.r?`<rect x="${X(r.x+r.w*.3)}" y="${+Y(r.y)+2}" width="${r.w*sc*.14}" height="${r.h*sc-4}" fill="#fff" opacity=".5"/>`:`<rect x="${+X(r.x)+2}" y="${Y(r.y+r.h*.3)}" width="${r.w*sc-4}" height="${r.h*sc*.14}" fill="#fff" opacity=".5"/>`;
+      if(fs>4)o+=`<text x="${X(cx)}" y="${(+Y(cy)+fs*.7).toFixed(1)}" text-anchor="middle" font-size="${fs}" fill="#1D4F6B">${i+1}</text>`}});
+  s.setAttribute('viewBox',`0 0 200 ${Math.ceil(2*m+PW*sc)}`);s.innerHTML=o;
+}
+function rollSide(PL0,PW,pH,h,pad,lays,maxH,tot){
+  const end=rPos==='L',ax=end&&lays[0]?.rs[0]?.r===0,PL=ax?PW:PL0; /* 橫放一律從端面看，才看得到堆疊 */
+  $('pT3').textContent=end?'側視（端面）':'側視（正面）';
+  const s=$('svgSide'),top=Math.max(tot,maxH)||1,sc=Math.min(300/PL,180/top),x0=(360-PL*sc)/2,base=200,ink=css('--ink2');
+  let o=`<rect x="${x0}" y="${base-pH*sc}" width="${PL*sc}" height="${pH*sc}" fill="#B98A55"/>`;
+  for(const f of [0,.45,.9])o+=`<rect x="${x0+PL*sc*f}" y="${base-pH*sc*.55}" width="${PL*sc*.1}" height="${pH*sc*.55}" fill="#6B4423"/>`;
+  if(lays.length<=90)lays.forEach(({rs:q0,z:z0},k)=>{const rs=ax?q0.map(r=>({x:r.y,y:r.x,w:r.h,h:r.w,r:1})):q0,z=pH+z0,y=base-(z+h)*sc;
+    if(k&&pad&&!(end&&rStk!=='flat'))o+=`<rect x="${x0}" y="${base-z*sc}" width="${PL*sc}" height="${pad*sc}" fill="#D9BC91" stroke="#8A5A2B" stroke-width=".5"/>`;
+    rs.slice().sort((a,b)=>b.y-a.y).forEach(r=>{const x=x0+r.x*sc,w=r.w*sc,H=h*sc;
+      if(rPos==='L'&&r.r){const R=H/2;o+=`<circle cx="${x+w/2}" cy="${y+R}" r="${Math.max(.5,R-.6)}" fill="${RC.end}" stroke="${RC.line}"/><circle cx="${x+w/2}" cy="${y+R}" r="${R*.6}" fill="none" stroke="${RC.ring}" stroke-width=".7"/><circle cx="${x+w/2}" cy="${y+R}" r="${coreR(h)*sc}" fill="${RC.hole}" stroke="${RC.core}" stroke-width="1.5"/>`}
+      else o+=`<rect x="${x+.5}" y="${y+.5}" width="${Math.max(.5,w-1)}" height="${Math.max(.5,H-1)}" rx="1.5" fill="${RC.body}" stroke="${RC.line}"/>`+(rPos==='U'?`<rect x="${x+w*.2}" y="${y+2}" width="${w*.12}" height="${Math.max(0,H-4)}" fill="#fff" opacity=".5"/>`:`<rect x="${x+2}" y="${y+H*.22}" width="${Math.max(0,w-4)}" height="${H*.12}" fill="#fff" opacity=".5"/>`)})});
+  if(end&&lays.length){const q=lays[0].rs.map(r=>ax?r.y:r.x),a=x0+Math.min(...q)*sc+h*sc/2,b=x0+Math.max(...q)*sc+h*sc/2,y=base-pH*sc,t=h*sc*.2;
+    for(const [c,d] of [[a,-1],[b,1]])o+=`<polygon points="${c+d*t*1.6},${y} ${c+d*t*3},${y} ${c+d*t*2.5},${y-t}" fill="#8A5A2B"/>`}
+  const ly=base-maxH*sc;o+=`<line x1="${x0-6}" x2="${x0+PL*sc+6}" y1="${ly}" y2="${ly}" stroke="${css('--red')}" stroke-dasharray="5 4" stroke-width="1.5"/><text x="${x0+PL*sc+8}" y="${ly+4}" font-size="11" fill="${css('--red')}">限高 ${maxH}</text>`;
+  o+=`<line x1="${x0-10}" x2="${x0-10}" y1="${base}" y2="${base-tot*sc}" stroke="${ink}" stroke-width="1.5"/><text x="${x0-14}" y="${base-tot*sc/2+4}" text-anchor="end" font-size="12" fill="${ink}">${tot.toFixed(0)} cm</text>`;
+  s.setAttribute('viewBox',`0 ${Math.floor(base-top*sc-16)} 360 ${Math.ceil(top*sc+22)}`);s.innerHTML=o;
+}
+function draw3DRoll(){
+  const s=$('svg3d'),{PL,PW,pH,h,pad,lays,D}=s3,L=lays.length,show=Math.min(L,+$('p3Lay').value||L);
+  $('p3Txt').textContent=`${show} / ${L} 層`;
+  if(lays.reduce((t,l)=>t+l.rs.length,0)>1200){s.setAttribute('viewBox','0 0 360 120');s.innerHTML=`<text x="180" y="64" text-anchor="middle" font-size="13" fill="${css('--ink3')}">捲數太多，省略 3D 圖</text>`;return}
+  const q=Math.floor(yaw/90),n=((-q)%4+4)%4,a=(yaw-q*90)*Math.PI/180,p=pitch*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a),sp=Math.sin(p),cp=Math.cos(p);
+  const gap=boom?Math.max(h*.4,8):0,mid=(pH+lays[L-1].z+h+L*gap)/2,pl=rotR([{x:0,y:0,w:PL,h:PW}],PL,PW,n).rs[0],cx=pl.w/2,cy=pl.h/2;
+  const P=(x,y,z)=>{x-=cx;y-=cy;return[x*ca-y*sa,(x*sa+y*ca)*sp-(z-mid)*cp]};
+  const poly=(v,f,w)=>`<polygon points="${v.map(t=>P(...t).map(k=>k.toFixed(1)).join(',')).join(' ')}" fill="${f}" stroke="#7A4E25" stroke-width="${w}" stroke-linejoin="round"/>`;
+  const box=(x,y,z,w,e,d,t,f,r,sw=.8)=>poly([[x+w,y,z],[x+w,y+e,z],[x+w,y+e,z+d],[x+w,y,z+d]],r,sw)+poly([[x,y+e,z],[x+w,y+e,z],[x+w,y+e,z+d],[x,y+e,z+d]],f,sw)+poly([[x,y,z+d],[x+w,y,z+d],[x+w,y+e,z+d],[x,y+e,z+d]],t,sw);
+  let o='';const bl=pH*.6;
+  if(pH>0){for(const f of [0,.45,.9])for(const g of [0,.45,.9])o+=box(pl.w*f,pl.h*g,0,pl.w*.1,pl.h*.1,bl,'#A87644','#8A5A2B','#6B4423',.6);
+    o+=box(0,0,bl,pl.w,pl.h,pH-bl,'#CFA06A','#B98A55','#9E7040')}
+  const up=rPos==='U',all=[];
+  for(let k=0;k<show;k++){
+    const z=pH+lays[k].z+(k+1)*gap,rs=rotR(lays[k].rs,PL,PW,n).rs.map(r=>({...r,z,ax:up?2:(r.r?1:0)^(n&1)}));
+    /* 由遠到近畫：立放看中心深度；橫放先分軸向列，同列再看截面深度 */
+    if(up)rs.sort((a,b)=>(a.x*sa+a.y*ca)-(b.x*sa+b.y*ca));
+    const srt=q=>q.sort((a,b)=>{const y=a.ax===1,d=y?a.y-b.y:a.x-b.x;if(Math.abs(d)>.01)return d;const f=r=>(y?r.x*sa:r.y*ca)*cp+r.z*sp;return f(a)-f(b)});
+    if(pad||up){if(k&&pad)o+=box(0,0,z-pad,pl.w,pl.h,pad,'#EAD6B4','#D9BC91','#C2A171',.5);if(!up)srt(rs);for(const r of rs)o+=rollShape(P,r.ax,r.x,r.y,r.z,D,up?h:r.ax?r.h:r.w,.8)}
+    else{all.push(...rs);if(k===show-1)for(const r of srt(all))o+=rollShape(P,r.ax,r.x,r.y,r.z,D,r.ax?r.h:r.w,.8)}
+  }
+  const R=Math.hypot(PL,PW)/2,hw=R*1.6,hh=Math.hypot(R,mid)*1.02,[lx0,lb]=P(0,pl.h,0),lx=lx0-6,ht=pH+lays[show-1].z+h,lt=lb-(ht+show*gap)*cp;
+  o+=`<line x1="${lx}" x2="${lx}" y1="${lb}" y2="${lt}" stroke="${css('--ink2')}" stroke-width="1.2"/><text x="${lx-4}" y="${(lb+lt)/2}" text-anchor="end" font-size="${(R/9).toFixed(1)}" fill="${css('--ink2')}">${ht.toFixed(0)} cm</text>`;
+  s.setAttribute('viewBox',[-hw/zoom,-hh/zoom,2*hw/zoom,2*hh/zoom].map(v=>v.toFixed(1)).join(' '));s.innerHTML=o;
+}
 
 /* 3D isometric stack */
 let s3={},yaw=45,pitch=35,zoom=1,boom=false;
@@ -749,6 +994,7 @@ function order(rs){
 function draw3D(){
   const s=$('svg3d');
   if(!s3.ok){s.innerHTML='';s.setAttribute('viewBox','0 0 360 120');$('p3Txt').textContent='—';return}
+  if(s3.roll){draw3DRoll();return}
   const {PL,PW,pH,H,layers,A,B}=s3;
   if(layers*A.length>4000){s.setAttribute('viewBox','0 0 360 120');s.innerHTML=`<text x="180" y="64" text-anchor="middle" font-size="13" fill="${css('--ink3')}">箱數超過 4,000，省略 3D 圖以免當機</text>`;$('p3Txt').textContent=`${layers} 層`;return}
   const show=Math.min(layers,+$('p3Lay').value||layers);
@@ -811,6 +1057,11 @@ function report(){
   const t=i=>$(i).textContent,v=i=>$(i).value||'—',row=(a,b,c='')=>`<div class="${c}"><span>${a}</span><b>${esc(b)}</b></div>`;
   const hit=document.querySelector('.spec.on'),nm=$('pbName').value.trim()||(hit?specs[+hit.dataset.i].n:'');
   const on=i=>$(i).querySelector('.on').textContent;
+  if(prod==='roll'){const b=document.querySelector('#pCmp button.on')?.closest('tr').cells,u=(i,x)=>$(i).value?$(i).value+' '+x:'—';
+    $('rpt').innerHTML=`<h1>膠片棧板裝載報告${nm?'：'+esc(nm):''}</h1><p>列印日期：${new Date().toLocaleDateString('zh-TW')}</p>
+  <h2>條件</h2><div class="g">${row('膠片外徑 × 幅寬',`${v('rD')} × ${v('rW')} mm`)}${row('每捲重',u('rKg','kg'))}${row('放置方式',PNAME[rPos])}${row(rPos==='U'?'每層排列':'橫放堆疊',t('pPat').split(' · ')[1]||'—')}${row('棧板（長×寬×高）',`${v('pL')} × ${v('pW')} × ${v('pH')} cm`)}${row('棧板自重',u('rPal','kg'))}${row('限高（含棧板）',v('pMaxH')+' cm')}${row('限重（貨物）',$('pMaxKg').value?v('pMaxKg')+' kg':'不限')}${row('最多層數 / 層間墊板厚',`${$('rMax').value||'不限'} / ${$('rPad').value||0} cm`)}${row('出貨捲數',u('rQty','捲'))}</div>
+  <h2>結果</h2><div class="g">${row('每板捲數',t('pTot')+' 捲','r')}${row(t('pKg')&&$('pKg').previousElementSibling.textContent,t('pKg')+' kg','r')}${row('空間可放 / 限重可放',b?`${b[1].textContent} 捲 / ${b[2].textContent}${b[2].textContent==='不限'?'':' 捲'}`:'—')}${row('約需板數',t('sNeed'),'r')}${row('每層 / 層數',`${t('pPer')} 捲 / ${t('pLay')} 層`)}${row('總堆高',t('pHt')+' cm')}${row('面積利用率',t('pUse')+' %')}</div>
+  <p style="margin-top:8px">${esc(t('pMsg'))}</p><p>${esc(t('pNeed'))} 本報告為理想化估算，實際堆疊請以實測為準。</p>`;return}
   $('rpt').innerHTML=`<h1>棧板裝載報告${nm?'：'+esc(nm):''}</h1><p>列印日期：${new Date().toLocaleDateString('zh-TW')}</p>
   <h2>條件</h2><div class="g">${row('紙箱外尺寸（長×寬×高）',`${v('pbL')} × ${v('pbW')} × ${v('pbH')} cm`)}${row('單箱重',v('pbKg')+' kg')}${row('放置方式',ONAME[ori])}${row(pMode==='col'?'排列規則':'交錯耐壓折減',pMode==='col'?on('pRule'):v('pDrop')+' %')}${row('棧板（長×寬×高）',`${v('pL')} × ${v('pW')} × ${v('pH')} cm`)}${row('堆疊方式',MODES[pMode].n+'（'+MODES[pMode].s+'）')}${row('限高（含棧板）',v('pMaxH')+' cm')}${row('限重（貨物）',v('pMaxKg')+' kg')}${row('允許外凸（每邊）',v('pOver')+' cm')}${row('出貨箱數',v('pbQty')+' 箱')}</div>
   <h2>結果</h2><div class="g">${row('每層箱數',t('pPer')+' 箱','r')}${row('層數',t('pLay')+' 層','r')}${row('每板合計',t('pTot')+' 箱','r')}${row('約需板數',t('sNeed'),'r')}${row('每板貨重',t('pKg')+' kg')}${row('總堆高',t('pHt')+' cm')}${row('面積利用率',t('pUse')+' %')}</div>
@@ -825,21 +1076,22 @@ function setRule(u){rule=u;$('pRule').querySelectorAll('button').forEach(x=>{con
 
 /* saved box specs */
 const SK='carton-box-specs';
-const loadSpecs=()=>{try{const a=JSON.parse(localStorage.getItem(SK));return Array.isArray(a)?a.filter(x=>x&&x.L>0&&x.W>0&&x.H>0&&x.n):[]}catch(e){return []}};
+const loadSpecs=()=>{try{const a=JSON.parse(localStorage.getItem(SK));return Array.isArray(a)?a.filter(x=>x&&x.n&&(x.t==='r'?x.D>0&&x.W>0:x.L>0&&x.W>0&&x.H>0)):[]}catch(e){return []}};
 const saveSpecs=a=>{try{localStorage.setItem(SK,JSON.stringify(a));return true}catch(e){return false}};
 let specs=loadSpecs();
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function renderSpecs(){
-  $('pbSaved').innerHTML=specs.length?'<em>已存規格</em>'+specs.map((x,i)=>`<span class="spec" data-i="${i}"><button class="ap" data-ap="${i}" aria-label="套用 ${esc(x.n)}">${esc(x.n)}<small>${x.L}×${x.W}×${x.H}${x.o&&x.o!=='U'?' 橫放':''}</small></button><button class="del" data-del="${i}" aria-label="刪除 ${esc(x.n)}">×</button></span>`).join(''):'';
+  const mine=specs.map((x,i)=>[x,i]).filter(([x])=>(x.t==='r')===(prod==='roll'));
+  $('pbSaved').innerHTML=mine.length?'<em>已存規格</em>'+mine.map(([x,i])=>`<span class="spec" data-i="${i}"><button class="ap" data-ap="${i}" aria-label="套用 ${esc(x.n)}">${esc(x.n)}<small>${x.t==='r'?`Ø${x.D}×${x.W}`:`${x.L}×${x.W}×${x.H}${x.o&&x.o!=='U'?' 橫放':''}`}</small></button><button class="del" data-del="${i}" aria-label="刪除 ${esc(x.n)}">×</button></span>`).join(''):'';
   pallet();
 }
 function markSpec(L,W,H,kg){document.querySelectorAll('.spec').forEach(e=>{const x=specs[+e.dataset.i];e.classList.toggle('on',!!x&&x.L===L&&x.W===W&&x.H===H&&x.kg===kg&&(x.o||'U')===ori)})}
 const hint=t=>{$('pbHint').textContent=t;clearTimeout(hint.t);hint.t=setTimeout(()=>$('pbHint').textContent='',3500)};
 $('pbSave').onclick=()=>{
-  const L=num('pbL'),W=num('pbW'),H=num('pbH'),kg=num('pbKg')||0;
-  if(!(L>0&&W>0&&H>0)){hint('請先輸入紙箱長、寬、高');return}
-  const n=$('pbName').value.trim()||`${L}×${W}×${H}${ori==='U'?'':ori==='W'?' 橫放寬':' 橫放長'}`;
-  const i=specs.findIndex(x=>x.n===n),item={n,L,W,H,kg,o:ori};
+  const ro=prod==='roll',L=num('pbL'),W=num(ro?'rW':'pbW'),H=num('pbH'),D=num('rD'),kg=num(ro?'rKg':'pbKg')||0;
+  if(ro?!(D>0&&W>0):!(L>0&&W>0&&H>0)){hint(ro?'請先輸入外徑與幅寬':'請先輸入紙箱長、寬、高');return}
+  const n=$('pbName').value.trim()||(ro?`Ø${D}×${W}`:`${L}×${W}×${H}${ori==='U'?'':ori==='W'?' 橫放寬':' 橫放長'}`);
+  const i=specs.findIndex(x=>x.n===n&&(x.t==='r')===ro),item=ro?{t:'r',n,D,W,kg,o:rPos,s:rStk}:{n,L,W,H,kg,o:ori};
   if(i>=0)specs[i]=item;else specs.push(item);
   const old=specs.length>20?specs.shift():null;
   hint(saveSpecs(specs)?(i>=0?`已更新「${n}」`:`已儲存「${n}」`):'已加入清單，但這個瀏覽器無法長期保存，重新整理後會消失');
@@ -847,7 +1099,8 @@ $('pbSave').onclick=()=>{
   $('pbName').value='';renderSpecs()};
 $('pbSaved').addEventListener('click',e=>{
   const a=e.target.closest('[data-ap]'),d=e.target.closest('[data-del]');
-  if(a){const x=specs[+a.dataset.ap];$('pbL').value=x.L;$('pbW').value=x.W;$('pbH').value=x.H;$('pbKg').value=x.kg||'';setOri(ONAME[x.o]?x.o:'U');hint(`已套用「${x.n}」`);pallet()}
+  if(a&&specs[+a.dataset.ap].t==='r'){const x=specs[+a.dataset.ap];$('rD').value=x.D;$('rW').value=x.W;$('rKg').value=x.kg||'';setRPos(x.o);if(x.o==='L')setRStk(x.s);hint(`已套用「${x.n}」`);pallet()}
+  else if(a){const x=specs[+a.dataset.ap];$('pbL').value=x.L;$('pbW').value=x.W;$('pbH').value=x.H;$('pbKg').value=x.kg||'';setOri(ONAME[x.o]?x.o:'U');hint(`已套用「${x.n}」`);pallet()}
   if(d){const x=specs.splice(+d.dataset.del,1)[0];saveSpecs(specs);hint(`已刪除「${x.n}」`);renderSpecs()}});
 
 /* events */
@@ -866,7 +1119,7 @@ function fitText(){
   q('.segc.g4 button').forEach(b=>{const g=b.querySelector('svg').getBoundingClientRect().width/(b.getBoundingClientRect().width/b.offsetWidth||1)+px(getComputedStyle(b).columnGap);
     for(const e of b.querySelectorAll('.nm,small')){e.dataset.gap=g;shrink(e,b,()=>wide(e.firstChild))}});
   q('.segc.ori small').forEach(e=>shrink(e,e.closest('button'),()=>wide(e.firstChild)));
-  q('#pRule button,.act,.cmp button').forEach(e=>shrink(e,e,()=>wide(e.firstChild,e.lastChild)));
+  q('#pRule button,#pRl button,#pProd button,.act,.cmp button').forEach(e=>shrink(e,e,()=>wide(e.firstChild,e.lastChild)));
   q('.iw input[type=number],.sel-in').forEach(e=>{e.style.fontSize='';if(!vis(e))return;const c=getComputedStyle(e);cvs.font=c.font;
     const w=cvs.measureText(e.tagName==='SELECT'?e.selectedOptions[0].textContent:e.value).width,a=inner(e)-2;if(w>a)e.style.fontSize=Math.max(MIN,px(c.fontSize)*a/w)+'px'});
   /* 提醒文字：一頁式時縮到不用捲動 */
@@ -894,19 +1147,19 @@ $('refD').addEventListener('click',e=>{if(e.target===$('refD'))$('refD').close()
 /* --- 好填的輸入方式 --- */
 /* 自動記住上次填的內容（只存在這台電腦的瀏覽器） */
 const FK='pallet-form-v1',FI=[...REQ,...OPT,'flute','grade'];
-const state=()=>({v:Object.fromEntries(FI.map(i=>[i,$(i).value])),m:pMode,o:ori,u:rule});
+const state=()=>({v:Object.fromEntries(FI.map(i=>[i,$(i).value])),m:pMode,o:ori,u:rule,p:prod,ro:rPos,ra:rArr,rs:rStk});
 function load(d){
   if(!d||typeof d!=='object'||!d.v)return;
   for(const i of FI)if(typeof d.v[i]==='string'&&(!isNaN(d.v[i])))$(i).value=d.v[i];
   for(const i of ['flute','grade'])if($(i).selectedIndex<0)$(i).value='2';
-  if(MODES[d.m])setMode(d.m);setOri(ONAME[d.o]?d.o:'U');setRule(d.u==='same'?'same':'mix')}
+  if(MODES[d.m])setMode(d.m);setOri(ONAME[d.o]?d.o:'U');setRule(d.u==='same'?'same':'mix');setRPos(d.ro);setRArr(d.ra);setRStk(d.rs);if(d.p)setProd(d.p)}
 const DEF=state();let ready=false,undo=null,ut=0;
 function keep(){if(ready)try{localStorage.setItem(FK,JSON.stringify(state()))}catch(e){}}
 $('fReset').onclick=()=>{const b=$('fReset');clearTimeout(ut);
-  if(undo){load(undo);undo=null;b.textContent='↺ 恢復預設'}
-  else{undo=state();load(DEF);cusOpen=false;b.textContent='↶ 復原剛才的內容';ut=setTimeout(()=>{undo=null;b.textContent='↺ 恢復預設'},8000)}
+  if(undo){load(undo);undo=null;b.textContent='↺ 重設'}
+  else{undo=state();const p=prod;load(DEF);setProd(p);cusOpen=false;b.textContent='↶ 復原';ut=setTimeout(()=>{undo=null;b.textContent='↺ 重設'},8000)}
   pallet()};
-const BOXD=['pbL','pbW','pbH'],PALD=['pL','pW'];
+const BOXD=['pbL','pbW','pbH'],PALD=['pL','pW'],ROLD=['rD','rW','rKg'];
 function next(el){const a=[...document.querySelectorAll('#fA input,#fB input')].filter(e=>e.type==='number'&&!e.disabled&&e.offsetParent&&!e.closest('details:not([open])'));
   const n=a[a.indexOf(el)+1];if(n){n.focus();n.select()}else el.blur()}
 let fresh=null;
@@ -920,13 +1173,15 @@ for(const id of ['fA','fB']){
     if(e.key==='Enter'&&t.id==='pbName'){e.preventDefault();$('pbSave').click();return}
     if(t.type!=='number')return;
     if(e.key==='Enter'){e.preventDefault();next(t)}
-    else if(!e.ctrlKey&&!e.metaKey&&/^[xX*×＊ ]$/.test(e.key)&&[...BOXD,...PALD].includes(t.id)){e.preventDefault();if(t.value)next(t)}});
-  $(id).addEventListener('paste',e=>{const t=e.target,g=BOXD.includes(t.id)?BOXD:PALD.includes(t.id)?PALD:null;if(t.type!=='number')return;
+    else if(!e.ctrlKey&&!e.metaKey&&/^[xX*×＊ ]$/.test(e.key)&&[...BOXD,...PALD,...ROLD].includes(t.id)){e.preventDefault();if(t.value)next(t)}});
+  $(id).addEventListener('paste',e=>{const t=e.target,g=BOXD.includes(t.id)?BOXD:PALD.includes(t.id)?PALD:ROLD.includes(t.id)?ROLD:null;if(t.type!=='number')return;
     let x=e.clipboardData.getData('text').normalize('NFKC').toLowerCase().replace(/(\d),(?=\d{3}(\D|$))/g,'$1');
     const kg=x.match(/(\d+(?:\.\d+)?)\s*(?:kg|公斤)/);if(kg&&g)x=x.replace(kg[0],' ');
     const n=x.match(/\d+(?:\.\d+)?/g);if(!n)return;e.preventDefault();
     const k=/mm|公釐|毫米/.test(x)?.1:/吋|inch|"|\bin\b/.test(x)?2.54:1,f=v=>String(+(v*k).toFixed(2));
     if(!g)t.value=n[0];
+    else if(g===ROLD){const m=/cm|公分/.test(x)?10:/吋|inch|"/.test(x)?25.4:1,s=n.length>1?0:g.indexOf(t.id); /* 膠片尺寸以 mm 為準 */
+      n.slice(0,(kg?2:3)-s).forEach((v,i)=>$(g[s+i]).value=s+i<2?String(+(v*m).toFixed(1)):v);if(kg)$('rKg').value=kg[1]}
     else{const s=n.length>1?0:g.indexOf(t.id);n.slice(0,g.length-s).forEach((v,i)=>$(g[s+i]).value=f(v));if(kg&&g===BOXD)$('pbKg').value=kg[1]}
     pallet()});
 }
@@ -935,12 +1190,17 @@ document.addEventListener('click',e=>{const m=e.target.closest('[data-mm]');
 /* 滑鼠滾輪捲頁時，避免誤改輸入中的數字 */
 document.addEventListener('wheel',()=>{const a=document.activeElement;if(a&&a.type==='number')a.blur()},{passive:true});
 $('pOri').addEventListener('click',e=>{const b=e.target.closest('button');if(b){setOri(b.dataset.o);pallet()}});
+$('pProd').addEventListener('click',e=>{const b=e.target.closest('button');if(b){setProd(b.dataset.k);renderSpecs()}});
+$('pRo').addEventListener('click',e=>{const b=e.target.closest('button');if(b){setRPos(b.dataset.o);pallet()}});
+$('pRl').addEventListener('click',e=>{const b=e.target.closest('button');if(b){setRArr(b.dataset.a);pallet()}});
+$('rSt').addEventListener('click',e=>{const b=e.target.closest('button');if(b){setRStk(b.dataset.s);pallet()}});
+$('rToMm').onclick=()=>{for(const i of ['rD','rW'])$(i).value=+(num(i)*10).toFixed(1);pallet()};
 $('flute').addEventListener('change',()=>{const t=FLUTES[+$('flute').value][1];if(t)$('thick').value=t;else $('thick').focus();pallet()});
 $('grade').addEventListener('change',pallet);
 document.addEventListener('click',e=>{const c=e.target.closest('[data-p]');if(!c)return;
   const [a,b]=c.dataset.p.split(',');$('pL').value=a;$('pW').value=b;cusOpen=false;pallet()});
 document.addEventListener('input',e=>{if(!e.target.matches('input'))return;
-  if(undo){clearTimeout(ut);undo=null;$('fReset').textContent='↺ 恢復預設'}
+  if(undo){clearTimeout(ut);undo=null;$('fReset').textContent='↺ 重設'}
   if(e.target.id==='thick')$('flute').value=5;pallet()});
 $('sum').onclick=()=>$('pk').scrollIntoView({behavior:'smooth',block:'start'});
 
@@ -954,7 +1214,7 @@ $('themeBtn').onclick=()=>{
   pallet()};
 
 try{load(JSON.parse(localStorage.getItem(FK)))}catch(e){}
-ready=true;renderSpecs();fitText();
+setProd(prod);ready=true;renderSpecs();fitText();
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
